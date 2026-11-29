@@ -2,6 +2,9 @@
 layout: modulo
 number: 10
 title: Random forest
+redirect_from:
+  - /modulo/08-random-forest/
+  - /modulo/09-random-forest/
 sezione: 2
 language: Python
 idea: "Tanti alberi diversi che fanno la media sbagliano meno di un albero solo."

@@ -2,6 +2,9 @@
 layout: modulo
 number: 12
 title: Il modello di linguaggio
+redirect_from:
+  - /modulo/10-modello-di-linguaggio/
+  - /modulo/11-modello-di-linguaggio/
 sezione: 3
 language: Python
 idea: "Un LLM prevede il prossimo token; il prompt è il programma che gli diamo."

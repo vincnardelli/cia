@@ -2,6 +2,9 @@
 layout: modulo
 number: 14
 title: Chiusura
+redirect_from:
+  - /modulo/12-chiusura/
+  - /modulo/13-chiusura/
 sezione: 3
 language: Python
 idea: "La tabella 1.0 / 2.0 / 3.0 della prima lezione, riletta con tutto il percorso alle spalle."

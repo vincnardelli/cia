@@ -2,6 +2,8 @@
 layout: modulo
 number: 3
 title: Ripetere
+redirect_from:
+  - /modulo/03-ripetere-e-astrarre/
 sezione: 1
 language: R
 idea: "La stessa regola applicata a molti casi diventa un ciclo."

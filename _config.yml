@@ -18,7 +18,7 @@ tagline: Corso Università Cattolica del Sacro Cuore
 description: Corso Università Cattolica del Sacro Cuore
 author: Vincenzo Nardelli
 baseurl: '/cia' # the subpath of your site, e.g. /blog
-url: 'https://vincnardelli.github.io' # the base hostname & protocol for your site, e.g. http://example.com
+url: 'https://www.vincnardelli.com' # the base hostname & protocol for your site, e.g. http://example.com
 exclude: ["Gemfile", "Gemfile.lock", "LICENSE", "vendor", "node_modules", "_docs_schema.md", "skill/", "esplorazioni/soglia-albero.html"]  # le esplorazioni non ancora pubblicate restano fuori
 
 # Theme settings
@@ -120,3 +120,4 @@ skill_version: '2026.2'
 
 plugins:
   - jekyll-seo-tag
+  - jekyll-redirect-from

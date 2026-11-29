@@ -2,6 +2,9 @@
 layout: modulo
 number: 7
 title: Leggere i dati
+redirect_from:
+  - /modulo/05-leggere-i-dati/
+  - /modulo/06-leggere-i-dati/
 sezione: 2
 language: R
 idea: "Una tabella si riassume con pochi numeri e pochi grafici; saperli leggere è più difficile che calcolarli."

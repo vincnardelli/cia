@@ -2,6 +2,9 @@
 layout: modulo
 number: 13
 title: Agenti
+redirect_from:
+  - /modulo/11-agenti/
+  - /modulo/12-agenti/
 sezione: 3
 language: Python
 idea: "L'LLM ragiona, il codice calcola: un agente è un modello che decide quale funzione chiamare, la esegue e rilegge il risultato."

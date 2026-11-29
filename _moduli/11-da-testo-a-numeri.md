@@ -2,6 +2,9 @@
 layout: modulo
 number: 11
 title: Da testo a numeri
+redirect_from:
+  - /modulo/09-da-testo-a-numeri/
+  - /modulo/10-da-testo-a-numeri/
 sezione: 3
 language: Python
 idea: "Una macchina non legge: conta. Prima le parole, poi i token, i pezzi di parola con cui lavorano i modelli di linguaggio."

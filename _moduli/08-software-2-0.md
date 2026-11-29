@@ -2,6 +2,9 @@
 layout: modulo
 number: 8
 title: Imparare con gli alberi
+redirect_from:
+  - /modulo/06-software-2-0/
+  - /modulo/07-software-2-0/
 sezione: 2
 language: Python
 idea: "Le regole dell'autovelox non le scriviamo più noi: le trova un albero guardando gli esempi."

@@ -2,6 +2,9 @@
 layout: modulo
 number: 9
 title: Python per chi sa R
+redirect_from:
+  - /modulo/07-python/
+  - /modulo/08-python/
 sezione: 2
 language: R → Python
 idea: "I concetti sono gli stessi, cambia la sintassi: i test dei lab non sanno in che linguaggio è scritta la soluzione."

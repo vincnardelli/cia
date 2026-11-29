@@ -2,6 +2,9 @@
 layout: modulo
 number: 6
 title: Dati
+redirect_from:
+  - /modulo/04-dati/
+  - /modulo/05-dati/
 sezione: 2
 language: R
 idea: "Una tabella è un insieme di vettori affiancati; con cinque verbi la interroghiamo senza cicli."
