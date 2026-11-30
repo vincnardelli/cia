@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il tokenizzatore</title>
+<style>
+  :root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--soft:#f8fafc;--p1:#2563eb;--p2:#059669;--p3:#7c3aed;--ok:#16a34a;--ko:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;padding:12px 14px;font-size:14px;line-height:1.45}
+  [hidden]{display:none!important}
+  .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .modi{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px;align-items:flex-end;flex-wrap:wrap}
+  .modi a{padding:8px 14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;color:var(--ink)}
+  .modi a b{color:var(--muted);margin-right:4px}
+  .modi a:hover{border-color:var(--line)}
+  .modi a.on{border-color:var(--p2);color:var(--p2)}
+  .modi a.on b{color:var(--p2)}
+  .fs{margin-left:auto;align-self:center;font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+  .row{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+  .chip{font:inherit;font-size:12.5px;font-weight:600;line-height:1.1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 10px;cursor:pointer}
+  .chip.on{border-color:var(--p2);background:var(--p2);color:#fff}
+  .chip.pos{border-left:4px solid var(--ok)}.chip.neg{border-left:4px solid var(--ko)}
+  .btn{font:inherit;font-weight:700;border:1px solid var(--p2);background:var(--p2);color:#fff;border-radius:8px;padding:7px 13px;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--p2)}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+  .card p{margin:4px 0 0}
+  .card.si{background:#ecfdf5;border-color:#a7f3d0}.card.si .k{color:var(--p2)}
+  .due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .big{display:flex;gap:10px;flex-wrap:wrap}
+  .st{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:110px;background:#fff}
+  .st .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .hint{color:var(--muted);font-size:12.5px}
+  textarea,input[type=text]{font:inherit;font-size:16px;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;resize:vertical}
+  textarea:focus,input[type=text]:focus{outline:2px solid #a7f3d0;border-color:var(--p2)}
+  /* token */
+  .toks{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-start;min-height:36px;padding:8px;border:1px dashed var(--line);border-radius:10px;background:#fff}
+  .tok{display:inline-flex;flex-direction:column;align-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;padding:3px 5px;border-radius:5px;white-space:pre;border:1px solid rgba(0,0,0,.06)}
+  .tok small{font-size:10px;color:#475569;margin-top:1px}
+  .tok.byte{background:#e5e7eb!important;color:#6b7280}
+  .tok.in{background:#dcfce7;border-color:#86efac;cursor:pointer}
+  .tok.out{background:#fff;border:1px dashed #94a3b8;color:#94a3b8;text-decoration:line-through;cursor:pointer}
+  .tok.sel{outline:2px solid var(--ink)}
+  .sp{color:#94a3b8}
+  /* confronto lingue */
+  .lingua{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;margin-top:6px}
+  .lingua .n{font-weight:800;font-variant-numeric:tabular-nums}
+  .lingua .toks{padding:4px;min-height:0;border:none;background:none}
+  .lingua .tok{font-size:12.5px;padding:2px 3px}
+  /* matrice */
+  .mat{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  table.m{border-collapse:collapse;font-size:12.5px}
+  table.m th,table.m td{border-bottom:1px solid #f1f5f9;padding:4px 6px;text-align:center;font-variant-numeric:tabular-nums}
+  table.m th.c{font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:12px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:pre;padding:6px 3px;color:var(--ink);vertical-align:bottom}
+  table.m td.t{text-align:left;min-width:200px;max-width:300px;font-size:12.5px;position:sticky;left:0;background:#fff;border-right:1px solid var(--line)}
+  table.m td.z{color:#d1d5db}
+  table.m td.nz{background:#bbf7d0;font-weight:800;color:#065f46}
+  table.m td.x{color:#94a3b8;cursor:pointer;width:18px}
+  .fuori{color:var(--ko);font-size:12.5px;margin-top:6px}
+  .fuori code{background:#fef2f2;border:1px dashed #fca5a5;border-radius:4px;padding:0 3px;text-decoration:line-through}
+  /* foreste */
+  .for{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .for h3{margin:0 0 6px;font-size:15px}
+  .barra{position:relative;height:26px;border-radius:6px;background:#fee2e2;overflow:hidden;margin:8px 0 4px}
+  .barra i{position:absolute;left:0;top:0;bottom:0;background:#86efac;transition:width .25s}
+  .barra b{position:absolute;left:50%;top:-2px;bottom:-2px;border-left:2px dashed #111827}
+  .barra span{position:absolute;left:8px;top:4px;font-weight:800;font-size:13px}
+  .verd{font-size:20px;font-weight:800;margin:4px 0}
+  .verd.ok{color:var(--ok)}.verd.ko{color:var(--ko)}
+  .voti{display:grid;grid-template-columns:repeat(25,1fr);gap:2px;margin-top:6px}
+  .voti i{aspect-ratio:1;border-radius:2px}
+  .info{min-height:44px;font-size:13px}
+  table.punti{border-collapse:collapse;font-size:12.5px;width:100%}
+  table.punti td,table.punti th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left}
+  table.punti th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  table.punti tr.r{cursor:pointer}table.punti tr.r:hover{background:#f1f5f9}
+  table.punti tr.cur{background:#ecfdf5}
+  table.punti td.c{text-align:center;font-weight:800}
+  .si-ok{color:var(--ok)}.si-ko{color:var(--ko)}
+  .carica{padding:40px;text-align:center;color:var(--muted)}
+  @media (max-width:700px){.due{grid-template-columns:1fr}.voti{grid-template-columns:repeat(20,1fr)}table.m td.t{min-width:140px}}
+  /* schermo intero 16:9: a sinistra si gioca, a destra testi e tabelle */
+  html:fullscreen{background:#fff}
+  html:fullscreen body{height:100vh;overflow:hidden;display:flex;flex-direction:column;padding:14px 26px;font-size:15px}
+  html:fullscreen .pannello{flex:1;min-height:0}
+  html:fullscreen .grid{height:100%;grid-template-columns:minmax(0,1fr) clamp(340px,32vw,520px);gap:24px}
+  html:fullscreen .vis{display:flex;flex-direction:column;justify-content:flex-start;min-height:0;overflow-y:auto}
+  html:fullscreen .side{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+  html:fullscreen .tok{font-size:18px}
+  html:fullscreen textarea,html:fullscreen input[type=text]{font-size:19px}
+</style></head><body>
+
+<nav class="modi" id="modi">
+  <a data-t="0" class="on"><b>1</b>Il tokenizzatore</a>
+  <a data-t="1"><b>2</b>Da testo a numeri</a>
+  <a data-t="2"><b>3</b>Parole o token?</a>
+  <button class="fs" id="fs" hidden>⛶ Schermo intero</button>
+</nav>
+<div class="carica" id="carica">Carico il tokenizzatore di GPT-4o (un vocabolario di 200.000 pezzi)…</div>
+
+<!-- ============ 1. Il tokenizzatore ============ -->
+<section class="pannello" id="t0" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row" id="esempi1"></div>
+    <textarea id="testo1" rows="3" spellcheck="false"></textarea>
+    <div class="row" style="margin:8px 0 6px">
+      <span class="k">Come lo vede il modello</span>
+      <button class="chip" id="ids">Mostra i numeri</button>
+      <span class="hint">ogni colore è un token · <span class="sp">·</span> è lo spazio</span>
+    </div>
+    <div class="toks" id="toks1"></div>
+    <div class="big" style="margin-top:10px">
+      <div class="st"><div class="k">Caratteri</div><div class="v" id="nc"></div></div>
+      <div class="st"><div class="k">Parole</div><div class="v" id="np"></div></div>
+      <div class="st"><div class="k">Token</div><div class="v" id="nt" style="color:var(--p2)"></div></div>
+      <div class="st"><div class="k">Token per parola</div><div class="v" id="tp"></div></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <div class="k">Italiano o inglese?</div>
+      <div class="row" style="margin:6px 0 0" id="coppie"></div>
+      <div id="lingue"></div>
+      <p id="lingued"></p>
+    </div>
+    <div class="card si"><div class="k">Cosa guardare</div><p>Il modello non vede lettere né parole: vede <b>numeri</b>, uno per token (premi <i>Mostra i numeri</i>). Il vocabolario è fisso, circa 200.000 pezzi, costruito sui testi più frequenti in rete, soprattutto in inglese: in inglese quasi ogni parola è un token, in italiano le parole si spezzano. Lo spazio fa parte del token: <code>·Ott</code> e <code>ott</code> sono due token diversi. La lunghezza di una conversazione e il prezzo delle API si contano in token: in italiano costa di più. Un emoji raro si spezza in byte, che da soli non sono un carattere (<span class="tok byte" style="font-size:12px">�</span>).</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 2. Da testo a numeri ============ -->
+<section class="pannello" id="t1" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row">
+      <span class="k">Una colonna per ogni</span>
+      <button class="chip on" data-m="parole">parola</button><button class="chip" data-m="token">token</button>
+      <button class="chip" id="tutte">Mostra tutte le colonne</button>
+      <button class="btn alt" id="altre">↻ Altre recensioni</button>
+    </div>
+    <div class="row" style="flex-wrap:nowrap">
+      <input type="text" id="nuova2" placeholder="Scrivi una recensione e premi Invio: diventa una riga" spellcheck="false">
+      <button class="btn" id="aggiungi2">Aggiungi</button>
+    </div>
+    <div class="mat" id="mat"></div>
+    <div id="fuori2"></div>
+    <p class="hint" id="nota2"></p>
+  </div>
+  <div class="side">
+    <div class="big">
+      <div class="st"><div class="k">Colonne</div><div class="v" id="ncol"></div></div>
+      <div class="st"><div class="k">Righe del training</div><div class="v" id="nrig"></div></div>
+      <div class="st"><div class="k">Celle diverse da 0</div><div class="v" id="pieni"></div></div>
+    </div>
+    <div class="card"><div class="k">Da dove vengono le colonne</div><p id="spiega2"></p></div>
+    <div class="card si"><div class="k">Cosa guardare</div><p>La foresta non legge: vede una <b>riga di numeri</b>, una colonna per ogni parola (o token) del vocabolario, e in ogni cella quante volte compare. È il <i>bag of words</i>: l'ordine si perde, «non è buono, è ottimo» e «non è ottimo, è buono» danno la stessa riga. Il vocabolario si impara dal <b>training</b>: una parola che lì non c'era <b>non ha una colonna</b> e per la foresta non esiste (scrivi «pessimissimo» e guarda). Con i token, la stessa parola nuova si spezza spesso in pezzi che una colonna ce l'hanno.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 3. Parole o token? ============ -->
+<section class="pannello" id="t2" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row" style="flex-wrap:nowrap">
+      <input type="text" id="testo3" spellcheck="false" placeholder="Scrivi una recensione">
+    </div>
+    <div class="row">
+      <span class="k">Il giudizio vero</span>
+      <button class="chip" data-v="positiva">👍 positiva</button><button class="chip" data-v="negativa">👎 negativa</button>
+      <button class="btn alt" id="sfida">Aggiungi alla sfida</button>
+    </div>
+    <div class="due">
+      <div class="for" id="fparole"></div>
+      <div class="for" id="ftoken"></div>
+    </div>
+    <div class="card info" id="info3" style="margin-top:10px"></div>
+  </div>
+  <div class="side">
+    <div>
+      <div class="k" style="margin-bottom:4px">Le 16 recensioni con parole nuove · clicca per provarle</div>
+      <table class="punti" id="punti"></table>
+    </div>
+    <div class="card"><div class="k">Tocca a voi</div><p>Scrivete una recensione <b>negativa</b> che la foresta a token chiama <b>positiva</b>, scegliete «negativa» come giudizio vero e premete <i>Aggiungi alla sfida</i>. Perché ci casca?</p><div id="sfide"></div></div>
+    <div class="card si"><div class="k">Cosa guardare</div><p>Con le parole, «pessimissimo» e «servizio» non hanno una colonna: la riga è tutta zeri e la foresta risponde con la classe più frequente nel training, <i>positiva</i>. Con i token, «ottimissime» si spezza in pezzi già visti (<code>·ott</code>, <code>issime</code>) e va meglio. Ma clicca <code>issimo</code>: nel training sta soprattutto nelle recensioni positive, e <code>·pessim</code> non l'ha mai visto. I token danno alla foresta i pezzi, non il significato.</p></div>
+  </div>
+ </div>
+</section>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vedi = s => esc(s).replace(/ /g, '<span class="sp">·</span>').replace(/\n/g, '↵');
+const num = v => v.toLocaleString('it-IT');
+const pct = v => (Math.round(v * 1000) / 10).toString().replace('.', ',') + ' %';
+const PAL = ['#dbeafe', '#fde68a', '#bbf7d0', '#fbcfe8', '#ddd6fe', '#fed7aa'];
+
+// ---- caricamento: tokenizzatore o200k_base (GPT-4o) e le due foreste della lezione 13 ----
+const [{ Tiktoken }, { default: ranks }, D] = await Promise.all([
+  import('./tiktoken/tiktoken.js'), import('./tiktoken/o200k_base.js'),
+  fetch('./tokenizzatore.json').then(r => r.json())]);
+const enc = new Tiktoken(ranks);
+const pezzo = id => enc.decode([id]);
+
+// come in Python: CountVectorizer() e CountVectorizer(analyzer=in_token)
+const DIVIDI = {
+  parole: s => s.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu) || [],            // token_pattern (?u)\b\w\w+\b
+  token: s => enc.encode(' ' + s.toLowerCase()).map(pezzo),                   // in_token
+};
+const M = {};
+for (const m of ['parole', 'token']) M[m] = { ...D[m], voc: new Map(D[m].vocabolario.map((w, i) => [w, i])), dividi: DIVIDI[m] };
+const riga = (m, testo) => { const x = new Map(); for (const p of M[m].dividi(testo)) { const j = M[m].voc.get(p); if (j != null) x.set(j, (x.get(j) || 0) + 1); } return x; };
+// ogni albero: foglia = probabilità di "positiva"; nodo = [colonna, soglia, sì, no]
+const foglia = (n, x) => { while (Array.isArray(n)) n = (x.get(n[0]) || 0) <= n[1] ? n[2] : n[3]; return n; };
+const voti = (m, testo) => { const x = riga(m, testo); return M[m].alberi.map(a => foglia(a, x)); };
+const media = v => v.reduce((s, a) => s + a, 0) / v.length;
+const giudica = (m, testo) => media(voti(m, testo)) > 0.5 ? 'positiva' : 'negativa';
+// celle diverse da zero nel training
+for (const m of ['parole', 'token']) M[m].pieni = D.train.reduce((s, [t]) => s + riga(m, t).size, 0) / D.train.length;
+
+let S = { tab: 0, ids: false, coppia: 0, modo: 'parole', tutte: false, righe: [], sel: null, vero: 'negativa', sfide: [] };
+
+// ================= 1. Il tokenizzatore =================
+const ESEMPI = [
+  ['Recensione', 'Ottimo prodotto, consegna veloce.'],
+  ['In inglese', 'The product is great, fast delivery.'],
+  ['-issimo', 'ottimo ottimissimo otimo pessimo pessimissimo'],
+  ['Parola lunga', 'precipitevolissimevolmente'],
+  ['Numeri', 'Il 30 novembre 2026 ho pagato 1.234,56 €.'],
+  ['Emoji', 'Che bello 😀🎉🧑‍💻'],
+  ['Codice', 'foresta.fit(X_train, y_train)'],
+  ['Maiuscole', 'ottimo Ottimo OTTIMO, ottimo!'],
+];
+const COPPIE = [
+  ['Ottimo prodotto, consegna veloce.', 'The product is great, fast delivery.'],
+  ['Buongiorno, vorrei prenotare un tavolo per stasera.', 'Good morning, I would like to book a table for tonight.'],
+  ["L'intelligenza artificiale cambierà il lavoro degli economisti.", 'Artificial intelligence will change the work of economists.'],
+];
+const striscia = (ids, conNumeri) => ids.map((id, i) => {
+  const p = pezzo(id), rotto = p.includes('�');
+  return `<span class="tok${rotto ? ' byte' : ''}" style="background:${PAL[i % PAL.length]}" title="token n. ${id}${rotto ? ' — un pezzo di carattere: da solo non è una lettera' : ''}"><span>${vedi(p)}</span>${conNumeri ? `<small>${id}</small>` : ''}</span>`;
+}).join('');
+$('esempi1').innerHTML = ESEMPI.map(([n, t], i) => `<button class="chip" data-i="${i}">${esc(n)}</button>`).join('');
+$('esempi1').querySelectorAll('button').forEach(b => b.onclick = () => { $('testo1').value = ESEMPI[+b.dataset.i][1]; disegna1(); });
+$('testo1').value = ESEMPI[0][1];
+function disegna1() {
+  const t = $('testo1').value, ids = enc.encode(t), np = (t.match(/[\p{L}\p{N}]+/gu) || []).length;
+  $('toks1').innerHTML = ids.length ? striscia(ids, S.ids) : '<span class="hint">scrivi qualcosa…</span>';
+  $('nc').textContent = num([...t].length); $('np').textContent = num(np); $('nt').textContent = num(ids.length);
+  $('tp').textContent = np ? (ids.length / np).toFixed(1).replace('.', ',') : '–';
+  $('ids').classList.toggle('on', S.ids);
+  // italiano o inglese
+  $('coppie').innerHTML = COPPIE.map((c, i) => `<button class="chip ${i === S.coppia ? 'on' : ''}" data-c="${i}">Frase ${i + 1}</button>`).join('');
+  $('coppie').querySelectorAll('button').forEach(b => b.onclick = () => { S.coppia = +b.dataset.c; disegna1(); });
+  const [it, en] = COPPIE[S.coppia].map(f => enc.encode(f));
+  $('lingue').innerHTML = `<div class="lingua"><span>🇮🇹</span><div class="toks">${striscia(it)}</div><span class="n">${it.length}</span>
+    <span>🇬🇧</span><div class="toks">${striscia(en)}</div><span class="n">${en.length}</span></div>`;
+  $('lingued').innerHTML = `La stessa frase in italiano prende <b>${it.length - en.length} token in più</b> (+${Math.round(100 * (it.length / en.length - 1))} %): a parità di testo, una conversazione in italiano è più corta e costa di più.`;
+}
+$('testo1').oninput = disegna1;
+$('ids').onclick = () => { S.ids = !S.ids; disegna1(); };
+
+// ================= 2. Da testo a numeri =================
+let seme = 7;
+const caso = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647; };
+function pesca() {   // quattro recensioni corte del training, positive e negative
+  const corte = D.train.filter(([t]) => t.length < 75), scelte = [];
+  while (scelte.length < 4) { const r = corte[Math.floor(caso() * corte.length)]; if (!scelte.includes(r)) scelte.push(r); }
+  S.righe = scelte.map(([testo, giudizio]) => ({ testo, giudizio }));
+}
+pesca();
+function disegna2() {
+  const m = S.modo, Mm = M[m];
+  document.querySelectorAll('#t1 [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('tutte').classList.toggle('on', S.tutte);
+  const R = S.righe.map(r => ({ ...r, x: riga(m, r.testo), fuori: [...new Set(Mm.dividi(r.testo).filter(p => !Mm.voc.has(p)))] }));
+  // colonne: nell'ordine in cui compaiono, oppure tutte quelle del vocabolario
+  let col = [];
+  if (S.tutte) col = Mm.vocabolario.map((_, j) => j);
+  else for (const r of R) for (const p of Mm.dividi(r.testo)) { const j = Mm.voc.get(p); if (j != null && !col.includes(j)) col.push(j); }
+  const nome = j => m === 'token' ? vedi(Mm.vocabolario[j]) : esc(Mm.vocabolario[j]);
+  let h = `<table class="m"><thead><tr><th></th><th style="text-align:left;vertical-align:bottom" class="k">recensione</th>${col.map(j => `<th class="c" title="colonna ${j + 1} di ${Mm.vocabolario.length}">${nome(j)}</th>`).join('')}${S.tutte ? '' : `<th class="k" style="vertical-align:bottom">+ ${Mm.vocabolario.length - col.length} colonne<br>tutte 0</th>`}</tr></thead><tbody>`;
+  R.forEach((r, i) => {
+    h += `<tr><td class="x" data-x="${i}" title="togli">×</td><td class="t">${r.giudizio ? (r.giudizio === 'positiva' ? '👍 ' : '👎 ') : '✏️ '}${esc(r.testo)}</td>`;
+    h += col.map(j => { const v = r.x.get(j) || 0; return `<td class="${v ? 'nz' : 'z'}">${v}</td>`; }).join('');
+    h += S.tutte ? '</tr>' : `<td class="z">0 … 0</td></tr>`;
+  });
+  $('mat').innerHTML = h + '</tbody></table>';
+  $('mat').querySelectorAll('[data-x]').forEach(td => td.onclick = () => { S.righe.splice(+td.dataset.x, 1); disegna2(); });
+  $('fuori2').innerHTML = R.filter(r => r.fuori.length).map(r => `<div class="fuori">«${esc(r.testo.slice(0, 40))}${r.testo.length > 40 ? '…' : ''}»: ${r.fuori.map(p => `<code>${m === 'token' ? vedi(p) : esc(p)}</code>`).join(' ')} ${r.fuori.length > 1 ? 'non hanno' : 'non ha'} una colonna: per la foresta non ${r.fuori.length > 1 ? 'esistono' : 'esiste'}.</div>`).join('');
+  $('nota2').textContent = m === 'parole' ? 'Le parole di una lettera («è», «a») CountVectorizer le salta.' : 'Il punto · davanti al token è lo spazio: fa parte del pezzo.';
+  $('ncol').textContent = Mm.vocabolario.length; $('nrig').textContent = D.train.length;
+  $('pieni').textContent = pct(Mm.pieni / Mm.vocabolario.length);
+  $('spiega2').innerHTML = m === 'parole'
+    ? `Nelle ${D.train.length} recensioni del training ci sono <b>${Mm.vocabolario.length} parole diverse</b>: ${Mm.vocabolario.length} colonne. Una recensione ne usa in media ${Mm.pieni.toFixed(1).replace('.', ',')}: tutte le altre celle sono zero.`
+    : `Spezzate in token, le stesse recensioni usano <b>${Mm.vocabolario.length} token diversi</b> dei 200.000 di GPT-4o: ${Mm.vocabolario.length} colonne. Una recensione ne usa in media ${Mm.pieni.toFixed(1).replace('.', ',')}.`;
+}
+document.querySelectorAll('#t1 [data-m]').forEach(b => b.onclick = () => { S.modo = b.dataset.m; disegna2(); });
+$('tutte').onclick = () => { S.tutte = !S.tutte; disegna2(); };
+$('altre').onclick = () => { pesca(); disegna2(); };
+const aggiungi2 = () => { const t = $('nuova2').value.trim(); if (!t) return; S.righe.push({ testo: t, giudizio: null }); $('nuova2').value = ''; disegna2(); };
+$('aggiungi2').onclick = aggiungi2;
+$('nuova2').onkeydown = e => { if (e.key === 'Enter') aggiungi2(); };
+
+// ================= 3. Parole o token? =================
+const NUOVE = D.nuove.map(([testo, vero]) => ({ testo, vero, parole: giudica('parole', testo), token: giudica('token', testo) }));
+$('testo3').value = 'Pessimissimo servizio.';
+function foresta(m, testo) {
+  const Mm = M[m], v = voti(m, testo), p = media(v), g = p > 0.5 ? 'positiva' : 'negativa', pezzi = Mm.dividi(testo);
+  const npos = v.filter(a => a > 0.5).length, giusto = S.vero ? g === S.vero : null;
+  const chips = pezzi.length ? pezzi.map((q, i) => { const dentro = Mm.voc.has(q), sel = S.sel && S.sel.m === m && S.sel.q === q;
+    return `<span class="tok ${dentro ? 'in' : 'out'}${sel ? ' sel' : ''}" data-m="${m}" data-q="${esc(q)}" title="${dentro ? 'ha una colonna: clicca' : 'mai visto nel training: nessuna colonna'}"><span>${m === 'token' ? vedi(q) : esc(q)}</span></span>`; }).join('') : '<span class="hint">nessun pezzo</span>';
+  const ordinati = [...v].sort((a, b) => b - a);
+  const col = a => a > 0.5 ? `rgba(22,163,74,${0.35 + 0.65 * (a - 0.5) * 2})` : a < 0.5 ? `rgba(220,38,38,${0.35 + 0.65 * (0.5 - a) * 2})` : '#cbd5e1';
+  $('f' + m).innerHTML = `<h3>${m === 'parole' ? 'Con le parole' : 'Con i token'} <span class="hint">· ${Mm.vocabolario.length} colonne</span></h3>
+    <div class="toks">${chips}</div>
+    <div class="barra"><i style="width:${100 * p}%"></i><b></b><span>positiva ${pct(p)}</span></div>
+    <div class="verd ${giusto === null ? '' : giusto ? 'ok' : 'ko'}">${g === 'positiva' ? '👍' : '👎'} ${g}${giusto === null ? '' : giusto ? ' ✓' : ' ✗ sbaglia'}</div>
+    <div class="hint">${npos} alberi su 200 dicono «positiva»: la foresta fa la media.</div>
+    <div class="voti" title="i 200 alberi, ordinati">${ordinati.map(a => `<i style="background:${col(a)}"></i>`).join('')}</div>`;
+}
+function info3() {
+  if (!S.sel) { $('info3').innerHTML = '<span class="hint">Clicca un pezzo verde per sapere dove l\'ha visto la foresta; quelli grigi barrati non hanno una colonna.</span>'; return; }
+  const { m, q } = S.sel, Mm = M[m], j = Mm.voc.get(q), nome = `<code>${m === 'token' ? vedi(q) : esc(q)}</code>`;
+  if (j == null) { $('info3').innerHTML = `${nome} non compare in nessuna delle ${D.train.length} recensioni del training: <b>nessuna colonna</b>. Per la foresta ${m === 'parole' ? 'questa parola' : 'questo pezzo'} non c'è.`; return; }
+  const p = Mm.pos[j], n = Mm.neg[j], tp = D.n_train.positiva, tn = D.n_train.negativa;
+  $('info3').innerHTML = `${nome} compare in <b class="si-ok">${p} recensioni positive</b> (su ${tp}) e in <b class="si-ko">${n} negative</b> (su ${tn}) del training.
+    ${p / tp > 1.5 * n / tn ? 'Per la foresta è un indizio di recensione <b>positiva</b>.' : n / tn > 1.5 * p / tp ? 'Per la foresta è un indizio di recensione <b>negativa</b>.' : 'Da solo non dice molto.'}`;
+}
+function disegna3() {
+  const t = $('testo3').value;
+  document.querySelectorAll('#t2 [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === S.vero));
+  foresta('parole', t); foresta('token', t); info3();
+  document.querySelectorAll('#t2 .tok[data-q]').forEach(c => c.onclick = () => { S.sel = { m: c.dataset.m, q: c.dataset.q }; disegna3(); });
+  // le 16 recensioni
+  const ok = (a, b) => a === b ? '<span class="si-ok">✓</span>' : '<span class="si-ko">✗</span>';
+  const tp = NUOVE.filter(r => r.parole === r.vero).length, tt = NUOVE.filter(r => r.token === r.vero).length;
+  $('punti').innerHTML = `<tr><th>recensione</th><th>vero</th><th>parole</th><th>token</th></tr>` +
+    NUOVE.map((r, i) => `<tr class="r${r.testo === t ? ' cur' : ''}" data-i="${i}"><td>${esc(r.testo)}</td><td>${r.vero === 'positiva' ? '👍' : '👎'}</td><td class="c">${ok(r.parole, r.vero)}</td><td class="c">${ok(r.token, r.vero)}</td></tr>`).join('') +
+    `<tr><th colspan="2">giuste</th><th class="c">${tp}/16 · ${pct(tp / 16)}</th><th class="c">${tt}/16 · ${pct(tt / 16)}</th></tr>`;
+  $('punti').querySelectorAll('tr.r').forEach(tr => tr.onclick = () => { const r = NUOVE[+tr.dataset.i]; $('testo3').value = r.testo; S.vero = r.vero; S.sel = null; disegna3(); });
+  // la sfida
+  const prese = S.sfide.filter(s => s.vero === 'negativa' && s.token === 'positiva');
+  $('sfide').innerHTML = S.sfide.length ? `<p><b>${prese.length}</b> su ${S.sfide.length} hanno ingannato la foresta a token.</p>` +
+    S.sfide.map(s => `<div class="hint">${s.vero === 'negativa' && s.token === 'positiva' ? '🏆' : '·'} «${esc(s.testo)}» — vero ${s.vero}, parole ${s.parole}, token ${s.token}</div>`).join('') : '';
+}
+$('testo3').oninput = () => { S.sel = null; disegna3(); };
+document.querySelectorAll('#t2 [data-v]').forEach(b => b.onclick = () => { S.vero = b.dataset.v; disegna3(); });
+$('sfida').onclick = () => { const t = $('testo3').value.trim(); if (!t || !S.vero) return;
+  if (!S.sfide.some(s => s.testo === t)) S.sfide.unshift({ testo: t, vero: S.vero, parole: giudica('parole', t), token: giudica('token', t) }); disegna3(); };
+
+// ---- controlli ----
+function tab(t) { S.tab = t; $('modi').querySelectorAll('a').forEach(a => a.classList.toggle('on', +a.dataset.t === t)); [0, 1, 2].forEach(i => $('t' + i).hidden = i !== t);
+  if (t === 0) disegna1(); if (t === 1) disegna2(); if (t === 2) disegna3(); }
+$('modi').querySelectorAll('a').forEach(a => a.onclick = () => tab(+a.dataset.t));
+document.addEventListener('keydown', e => { if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' && S.tab < 2) tab(S.tab + 1); if (e.key === 'ArrowLeft' && S.tab > 0) tab(S.tab - 1); if (e.key === 'f' && !$('fs').hidden) $('fs').click(); });
+// schermo intero; se il browser rifiuta (iframe senza permesso) apre la pagina in una scheda nuova
+const de = document.documentElement, fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) { $('fs').hidden = false;
+  $('fs').onclick = () => { if (fsOn()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(() => { if (window.parent !== window) window.open(location.href, '_blank'); }); };
+  const lab = () => $('fs').textContent = fsOn() ? '✕ Esci dallo schermo intero' : '⛶ Schermo intero';
+  document.addEventListener('fullscreenchange', lab); document.addEventListener('webkitfullscreenchange', lab); }
+$('carica').hidden = true;
+tab(0);
+window.esplorazione = { M, D, giudica, NUOVE };   // per controllare dalla console
+</script>
+<script>
+// dentro il sito la pagina sta in un iframe: gli dice quanto è alta
+if (window.parent !== window && window.ResizeObserver) new ResizeObserver(() => parent.postMessage({ esplorazione: document.body.scrollHeight }, '*')).observe(document.body);
+</script>
+</body></html>

@@ -11,7 +11,7 @@ idea: "Tanti alberi diversi che fanno la media sbagliano meno di un albero solo.
 hours: 1
 concepts_new: [random forest, soglia di predict, confronto a parità di posti, importanza delle variabili, permutation_importance]
 concepts_required: [albero di classificazione, train/test, overfitting, tabella di confusione, pandas, Colab]
-explorations: []
+explorations: [foresta]
 slides_pdf:
 slides:
   - titolo: Lezione 13

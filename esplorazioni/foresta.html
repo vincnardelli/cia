@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La foresta</title>
+<style>
+  :root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--soft:#f8fafc;--p2:#059669;--si:#ea580c;--no:#2563eb;--ok:#16a34a;--ko:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;padding:12px 14px;font-size:14px;line-height:1.45}
+  [hidden]{display:none!important}
+  .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .modi{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 12px;align-items:flex-end;flex-wrap:wrap}
+  .modi a{padding:8px 11px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;color:var(--ink);white-space:nowrap}
+  .modi a b{color:var(--muted);margin-right:4px}
+  .modi a:hover{border-color:var(--line)}
+  .modi a.on{border-color:var(--p2);color:var(--p2)}
+  .modi a.on b{color:var(--p2)}
+  .fs{margin-left:auto;align-self:center;font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+  .row{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+  label{display:flex;gap:8px;align-items:center}
+  input[type=range]{width:200px;accent-color:var(--p2)}
+  .chip{font:inherit;font-size:12.5px;font-weight:600;line-height:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 11px;cursor:pointer}
+  .chip.on{border-color:var(--p2);background:var(--p2);color:#fff}
+  .btn{font:inherit;font-weight:700;border:1px solid var(--p2);background:var(--p2);color:#fff;border-radius:8px;padding:7px 13px;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--p2)}
+  svg{width:100%;height:auto;display:block;overflow:visible}
+  canvas{display:block;width:100%;height:auto}
+  .tick{font-size:11px;fill:var(--muted)}
+  .axt{font-size:12px;fill:var(--ink);font-weight:600}
+  .lab{font-size:11.5px;fill:var(--ink)}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .side{display:flex;flex-direction:column;gap:10px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+  .card p{margin:4px 0 0}
+  .card.si{background:#ecfdf5;border-color:#a7f3d0}.card.si .k{color:var(--p2)}
+  .big{display:flex;gap:10px;flex-wrap:wrap}
+  .st{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:118px;background:#fff;flex:1}
+  .st .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .st .d{font-size:12px;color:var(--muted)}
+  .st.ok .v{color:var(--ok)}.st.ko .v{color:var(--ko)}
+  .st.on{border-color:var(--p2);box-shadow:0 0 0 2px #a7f3d0}
+  .legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .legenda i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .hint{color:var(--muted);font-size:12.5px}
+  .mappa{position:relative;cursor:crosshair}
+  .storia{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .storia.otto{grid-template-columns:repeat(8,1fr)}
+  .storia figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .storia figcaption{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}
+  .voti{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-top:6px;max-width:360px}
+  .voti i{display:block;aspect-ratio:1;border-radius:2px}
+  .barra{height:14px;border-radius:7px;background:#dbeafe;overflow:hidden;position:relative;margin-top:6px}
+  .barra i{position:absolute;left:0;top:0;bottom:0;background:var(--si)}
+  .barra b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#111827}
+  .alberi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .mini{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 8px;font-size:12px;line-height:1.35}
+  .mini .t{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .q{display:inline-block;border-radius:5px;padding:1px 5px;font-weight:700;color:#fff;font-size:11.5px;white-space:nowrap}
+  .mini .sub{margin-left:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini .sub .q{font-weight:600}
+  @media (max-width:700px){.alberi{grid-template-columns:repeat(2,minmax(0,1fr))}.mini .q{white-space:normal;word-break:break-all}.storia.otto{grid-template-columns:repeat(4,1fr)}input[type=range]{width:150px}}
+  /* schermo intero 16:9: grafici a sinistra, testi a destra */
+  html:fullscreen{background:#fff}
+  html:fullscreen body{height:100vh;overflow:hidden;display:flex;flex-direction:column;padding:14px 26px;font-size:15px}
+  html:fullscreen .pannello{flex:1;min-height:0}
+  html:fullscreen .grid{height:100%;grid-template-columns:minmax(0,1fr) clamp(340px,32vw,520px);gap:24px}
+  html:fullscreen .vis{display:flex;flex-direction:column;justify-content:center;min-height:0}
+  html:fullscreen .side{overflow-y:auto;min-height:0}
+  html:fullscreen .mappa canvas{max-height:52vh;width:auto;max-width:100%;margin:0 auto}
+  html:fullscreen #curva2{max-height:24vh}
+  html:fullscreen #guadagno{max-height:34vh}
+</style></head><body>
+
+<nav class="modi" id="modi">
+  <a data-t="0" class="on"><b>1</b>Un albero</a>
+  <a data-t="1"><b>2</b>La foresta</a>
+  <a data-t="2"><b>3</b>Righe e colonne a caso</a>
+  <a data-t="3"><b>4</b>La soglia</a>
+  <a data-t="4"><b>5</b>L'importanza</a>
+  <button class="fs" id="fs" hidden>⛶ Schermo intero</button>
+</nav>
+
+<!-- ============ 1. Un albero ============ -->
+<section class="pannello" id="t0">
+ <div class="grid">
+  <div class="vis">
+    <div class="row">
+      <label><span class="k">Profondità</span><input type="range" id="prof1" min="1" max="13" value="13"><b id="prof1v"></b></label>
+      <button class="btn" id="ricampiona">↻ Ricampiona le righe</button>
+      <span class="legenda"><span><i style="background:var(--si)"></i>non si presenta</span><span><i style="background:var(--no)"></i>si presenta</span></span>
+    </div>
+    <div class="mappa"><canvas id="mappa1" width="720" height="430"></canvas></div>
+    <div class="k" style="margin:8px 0 4px">Gli alberi precedenti</div>
+    <div class="storia" id="storia1"></div>
+  </div>
+  <div class="side">
+    <div class="big">
+      <div class="st"><div class="k">Training</div><div class="v" id="tr1"></div><div class="d">sulle righe che ha visto</div></div>
+      <div class="st"><div class="k">Test</div><div class="v" id="te1"></div></div>
+    </div>
+    <div class="card si"><div class="k">Cosa guardare</div><p id="testo1"></p></div>
+    <div class="card"><div class="k">I dati</div><p>400 pazienti prenotati per una visita (dati inventati, come nel progetto 2). Per disegnarli usiamo due colonne su sei: i <b>giorni di attesa</b> e la <b>distanza</b> da casa. Il test sono altri 1.000 pazienti.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 2. La foresta ============ -->
+<section class="pannello" id="t1" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row">
+      <label><span class="k">Alberi</span><input type="range" id="nalb" min="0" max="20" value="0"><b id="nalbv"></b></label>
+      <button class="btn" id="anima2">▶ Aggiungi alberi</button>
+      <span class="hint">Clicca un punto della mappa per vedere come votano gli alberi.</span>
+    </div>
+    <div class="mappa"><canvas id="mappa2" width="720" height="430"></canvas></div>
+    <div class="k" style="margin:8px 0 4px">I primi otto alberi della foresta, uno per uno</div>
+    <div class="storia otto" id="storia2"></div>
+  </div>
+  <div class="side">
+    <div class="big">
+      <div class="st"><div class="k">Training</div><div class="v" id="tr2"></div></div>
+      <div class="st"><div class="k">Test</div><div class="v" id="te2"></div></div>
+    </div>
+    <div class="card" id="voto2"></div>
+    <svg id="curva2" viewBox="0 0 520 210"></svg>
+    <div class="card si"><div class="k">Cosa guardare</div><p>Ogni albero da solo è frastagliato e sbaglia molto sul test (i punti grigi del grafico). La foresta di 200 alberi fa meglio di <b>ciascuno</b> dei suoi alberi. Aggiungendo alberi la mappa si ammorbidisce: dove gli alberi sono d'accordo il colore è pieno, dove litigano è chiaro. scikit-learn fa la <b>media delle probabilità</b> degli alberi, e <code>predict</code> dice «non si presenta» sopra il 50 %. Sul training la foresta fa sempre (quasi) il 100 %: ogni albero ha imparato a memoria il suo campione. Il numero che conta è il test.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 3. Righe e colonne a caso ============ -->
+<section class="pannello" id="t2" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row">
+      <button class="chip on" id="c_righe">✓ Righe a caso</button>
+      <button class="chip on" id="c_col">✓ Colonne a caso</button>
+      <button class="btn alt" id="altri3">↻ Altri alberi</button>
+    </div>
+    <div class="k" style="margin:0 0 4px">Le prime due domande di dodici alberi</div>
+    <div class="alberi" id="alberi3"></div>
+    <div class="k" style="margin:12px 0 2px">Da quale colonna comincia ognuno dei 200 alberi</div>
+    <svg id="radici3" viewBox="0 0 820 150"></svg>
+  </div>
+  <div class="side">
+    <div class="big" id="conf3"></div>
+    <div class="card si"><div class="k">Cosa guardare</div><p id="testo3"></p></div>
+    <div class="card"><div class="k">I dati</div><p>Gli stessi 400 pazienti, ora con tutte e sei le colonne. A ogni domanda scikit-learn fa scegliere l'albero fra 2 colonne pescate a caso (la radice quadrata di 6, arrotondata per difetto).</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 4. La soglia ============ -->
+<section class="pannello" id="t3" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row">
+      <label><span class="k">Posti: pazienti da chiamare</span><input type="range" id="posti" min="10" max="600" step="10" value="200"><b id="postiv"></b></label>
+      <button class="chip" id="c_predict">Mostra la soglia del 50 %</button>
+    </div>
+    <svg id="strisce" viewBox="0 0 820 150"></svg>
+    <svg id="guadagno" viewBox="0 0 820 250"></svg>
+  </div>
+  <div class="side">
+    <div class="big">
+      <div class="st"><div class="k">Albero (prof. 4)</div><div class="v" id="trov_a"></div><div class="d" id="trov_ad"></div></div>
+      <div class="st"><div class="k">Foresta</div><div class="v" id="trov_f"></div><div class="d" id="trov_fd"></div></div>
+    </div>
+    <div class="card" id="pred4"></div>
+    <div class="card si"><div class="k">Cosa guardare</div><p>I 1.000 pazienti del test, messi in fila dal più a rischio al meno, una volta secondo l'albero e una secondo la foresta. In arancione chi poi non si è presentato. L'ospedale ha un numero di <b>posti</b>: per esempio 200 telefonate di promemoria. Chiama i primi 200 e conta quanti assenti trova. Con <code>predict</code> invece la foresta, che dà probabilità meno estreme, supera il 50 % più di rado: segnala meno pazienti, e sembra che «se ne lasci sfuggire» di più. Non è il modello: è la soglia.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 5. L'importanza ============ -->
+<section class="pannello" id="t4" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row">
+      <button class="chip" id="c_caso">+ Aggiungi una colonna di numeri a caso</button>
+    </div>
+    <svg id="imp5" viewBox="0 0 820 300"></svg>
+  </div>
+  <div class="side">
+    <div class="card" id="rank5"></div>
+    <div class="card si"><div class="k">Cosa guardare</div><p><code>feature_importances_</code> misura quanto ogni colonna è servita a dividere il <b>training</b>. Una colonna con tanti valori diversi offre tante soglie per ricordare i pazienti già visti, anche se sono numeri a caso. <code>permutation_importance</code> mescola una colonna nel <b>test</b> e misura quanta accuracy si perde: se la colonna non serve, non si perde niente. In tutti e due i casi l'importanza dice quali colonne <b>usa il modello</b>, non quali <b>causano</b> l'assenza.</p></div>
+  </div>
+ </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const pct=v=>(v*100).toFixed(1).replace('.',',')+' %';
+// ---------- numeri a caso riproducibili ----------
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mescola(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// ---------- i dati: pazienti prenotati, si presentano? ----------
+const NOMI=['giorni_attesa','eta','distanza_km','visite_precedenti','sms_promemoria','ora_visita','numero_a_caso'];
+const COL=['#059669','#7c3aed','#0891b2','#ca8a04','#db2777','#64748b','#dc2626'];
+const SEME=11;
+function genera(n,seed){const r=rng(seed),X=[0,1,2,3,4,5,6].map(()=>new Float64Array(n)),y=new Uint8Array(n);
+  for(let i=0;i<n;i++){
+    const g=Math.round(r()*60),e=18+Math.round(r()*72),d=Math.round(r()*500)/10,v=Math.floor(r()*8),s=r()<.5?1:0,o=8+Math.floor(r()*10);
+    const z=0.1*(g-25)-0.7*s+0.05*(d-25)-0.3*(v-3)+0.05*Math.abs(e-50)+0.4*(o>=16)-2.6;
+    y[i]=r()<1/(1+Math.exp(-z))?1:0;[g,e,d,v,s,o,1+Math.floor(r()*999)].forEach((x,j)=>X[j][i]=x);}
+  return{X,y,n};}
+const TR=genera(400,SEME),TE=genera(1000,SEME+1000);
+const sub=(D,cols)=>({X:cols.map(c=>D.X[c]),y:D.y,n:D.n});
+const TR2=sub(TR,[0,2]),TE2=sub(TE,[0,2]),TR6=sub(TR,[0,1,2,3,4,5]),TE6=sub(TE,[0,1,2,3,4,5]),TR7=sub(TR,[0,1,2,3,4,5,6]),TE7=sub(TE,[0,1,2,3,4,5,6]);
+
+// ---------- l'albero (CART con Gini, come scikit-learn) ----------
+function albero(D,righe,{mtry=D.X.length,maxD=99,r=rng(1)}={}){
+  const X=D.X,y=D.y,F=X.length,f=[],t=[],L=[],R=[],P=[],imp=new Float64Array(F);
+  (function cresci(idx,d){
+    const id=f.length,n=idx.length;let pos=0;for(const i of idx)pos+=y[i];const p=pos/n;
+    f.push(-1);t.push(0);L.push(-1);R.push(-1);P.push(p);
+    if(pos===0||pos===n||d>=maxD)return id;
+    let best=null,provate=0;
+    for(const j of mescola([...Array(F).keys()],r)){
+      if(provate>=mtry)break;const c=X[j],s=idx.slice().sort((a,b)=>c[a]-c[b]);
+      if(c[s[0]]===c[s[n-1]])continue;provate++;let lp=0;
+      for(let k=0;k<n-1;k++){lp+=y[s[k]];const a=c[s[k]],b=c[s[k+1]];if(a===b)continue;
+        const nl=k+1,nr=n-nl,pl=lp/nl,pr=(pos-lp)/nr,gi=(nl*pl*(1-pl)+nr*pr*(1-pr))*2/n;
+        if(!best||gi<best.gi-1e-12)best={gi,j,soglia:(a+b)/2};}
+    }
+    if(!best)return id;
+    const sx=[],dx=[];for(const i of idx)(X[best.j][i]<=best.soglia?sx:dx).push(i);
+    imp[best.j]+=n*2*p*(1-p)-n*best.gi;
+    f[id]=best.j;t[id]=best.soglia;L[id]=cresci(sx,d+1);R[id]=cresci(dx,d+1);return id;
+  })(righe,0);
+  const tot=imp.reduce((a,b)=>a+b,0)||1;
+  return{f:Int8Array.from(f),t:Float64Array.from(t),L:Int32Array.from(L),R:Int32Array.from(R),P:Float64Array.from(P),imp:imp.map(v=>v/tot),n:f.length};
+}
+function prob(T,X,i){let k=0;while(T.f[k]>=0)k=X[T.f[k]][i]<=T.t[k]?T.L[k]:T.R[k];return T.P[k];}
+function probXY(T,a,b){let k=0;while(T.f[k]>=0)k=(T.f[k]===0?a:b)<=T.t[k]?T.L[k]:T.R[k];return T.P[k];}
+const tutte=n=>[...Array(n).keys()];
+const boot=(n,r)=>Array.from({length:n},()=>Math.floor(r()*n));
+function foresta(D,{nT=200,righe=true,colonne=true,seed=1}={}){
+  const r=rng(seed),F=D.X.length,mtry=colonne?Math.max(1,Math.floor(Math.sqrt(F))):F,alberi=[];
+  for(let b=0;b<nT;b++)alberi.push(albero(D,righe?boot(D.n,r):tutte(D.n),{mtry,r}));
+  return alberi;}
+// probabilità della foresta su tutto un dataset, e accuracy
+function probs(alberi,D){const p=new Float64Array(D.n);for(const T of alberi)for(let i=0;i<D.n;i++)p[i]+=prob(T,D.X,i);return p.map(v=>v/alberi.length);}
+const acc=(p,D)=>{let c=0;for(let i=0;i<D.n;i++)c+=((p[i]>.5)===(D.y[i]===1));return c/D.n;};
+const tabella=(T,D)=>Float64Array.from(tutte(D.n),i=>prob(T,D.X,i));
+
+// ---------- la mappa ----------
+const GX=[0,60],GY=[0,50],M={l:48,r:10,t:10,b:38};
+function colore(p){const B=[219,234,254],W=[255,255,255],O=[254,215,170];
+  const [a,b,u]=p<.5?[B,W,p*2]:[W,O,(p-.5)*2];return a.map((v,i)=>Math.round(v+(b[i]-v)*u));}
+function mappa(cv,fp,{ris=4,punti=true,assi=true,sel=null}={}){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=assi?M:{l:0,r:0,t:0,b:0},w=W-m.l-m.r,h=H-m.t-m.b;
+  g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const img=g.createImageData(Math.ceil(w/ris),Math.ceil(h/ris));
+  for(let yy=0;yy<img.height;yy++)for(let xx=0;xx<img.width;xx++){
+    const a=GX[0]+(xx+.5)/img.width*(GX[1]-GX[0]),b=GY[1]-(yy+.5)/img.height*(GY[1]-GY[0]),c=colore(fp(a,b)),o=(yy*img.width+xx)*4;
+    img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255;}
+  const tmp=document.createElement('canvas');tmp.width=img.width;tmp.height=img.height;tmp.getContext('2d').putImageData(img,0,0);
+  g.imageSmoothingEnabled=ris<3;g.drawImage(tmp,m.l,m.t,w,h);
+  const px=a=>m.l+(a-GX[0])/(GX[1]-GX[0])*w,py=b=>m.t+(GY[1]-b)/(GY[1]-GY[0])*h;
+  if(punti){const r=assi?3.2:1.6;g.lineWidth=assi?1:.5;g.strokeStyle='#fff';
+    for(let i=0;i<TR2.n;i++){const j=((i*7919)%13-6)/12;g.beginPath();g.arc(px(TR2.X[0][i]+j*.8),py(TR2.X[1][i]),r,0,7);g.fillStyle=TR2.y[i]?'#ea580c':'#2563eb';g.fill();g.stroke();}}
+  if(assi){g.fillStyle='#6b7280';g.font='12px -apple-system,Segoe UI,sans-serif';g.textAlign='center';
+    for(let a=0;a<=60;a+=10)g.fillText(a,px(a),H-m.b+16);for(let b=0;b<=50;b+=10){g.textAlign='right';g.fillText(b,m.l-6,py(b)+4);}
+    g.fillStyle='#1f2937';g.font='600 12.5px -apple-system,Segoe UI,sans-serif';g.textAlign='center';g.fillText('giorni di attesa',m.l+w/2,H-4);
+    g.save();g.translate(13,m.t+h/2);g.rotate(-Math.PI/2);g.fillText('distanza da casa (km)',0,0);g.restore();
+    g.strokeStyle='#e5e7eb';g.strokeRect(m.l+.5,m.t+.5,w-1,h-1);}
+  if(sel){g.lineWidth=3;g.strokeStyle='#111827';g.beginPath();g.arc(px(sel[0]),py(sel[1]),9,0,7);g.stroke();g.lineWidth=1.5;g.strokeStyle='#fff';g.beginPath();g.arc(px(sel[0]),py(sel[1]),11,0,7);g.stroke();}
+  return(cx,cy)=>{const bb=cv.getBoundingClientRect(),X=(cx-bb.left)/bb.width*W,Y=(cy-bb.top)/bb.height*H;
+    return[GX[0]+(X-m.l)/w*(GX[1]-GX[0]),GY[1]-(Y-m.t)/h*(GY[1]-GY[0])];};
+}
+function miniatura(T,cap,cls=''){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=240;c.height=150;
+  mappa(c,(a,b)=>probXY(T,a,b),{ris:2,assi:false});f.appendChild(c);const fc=document.createElement('figcaption');fc.innerHTML=cap;f.appendChild(fc);if(cls)f.className=cls;return f;}
+
+// ================= 1. Un albero =================
+const S={tab:0,prof:13,cnt:0,r1:rng(11),storia:[],k:0,sel:null,righe:true,col:true,seed3:1,posti:200,predict:false,caso:false};
+let T1=null;
+function nuovoAlbero1(ricampiona){const righe=ricampiona?boot(TR2.n,S.r1):tutte(TR2.n);S.righe1=righe;
+  const D={X:TR2.X,y:TR2.y,n:TR2.n};T1=albero(D,righe,{maxD:S.prof>12?99:S.prof});}
+function disegna1(){
+  $('prof1v').textContent=S.prof>12?'senza limiti':S.prof;
+  mappa($('mappa1'),(a,b)=>probXY(T1,a,b),{ris:2});
+  const visti=[...new Set(S.righe1)],pte=tabella(T1,TE2),a2=acc(pte,TE2),a1=visti.reduce((c,i)=>c+((probXY(T1,TR2.X[0][i],TR2.X[1][i])>.5)===(TR2.y[i]===1)),0)/visti.length;
+  $('tr1').textContent=pct(a1);$('te1').textContent=pct(a2);
+  const st=$('storia1');st.innerHTML='';
+  if(!S.storia.length)st.innerHTML='<div class="hint" style="grid-column:1/-1">Premi <b>↻ Ricampiona le righe</b>: l\'albero impara da un campione diverso degli stessi 400 pazienti, pescati a caso con ripetizione, come fa ogni albero della foresta. Qui compaiono gli alberi di prima.</div>';
+  S.storia.slice(-4).forEach(o=>st.appendChild(miniatura(o.T,'test '+pct(o.acc))));
+  $('testo1').innerHTML=S.prof>12
+    ?`Un albero <b>senza limiti</b> divide finché ogni riquadro contiene pazienti di un solo tipo (salvo pazienti identici con esiti diversi): sul training fa ${pct(a1)}, sul test ${pct(a2)}. Premi <b>↻ Ricampiona le righe</b> più volte e confronta con gli alberi di prima: stessi pazienti, qualche riga in più o in meno, e la mappa cambia moltissimo. Un albero solo è <b>instabile</b>.`
+    :`Con profondità ${S.prof} l'albero fa al massimo ${2**S.prof} riquadri: è più semplice, sbaglia di più sul training (${pct(a1)}) ma cambia meno da un campione all'altro. È la strada del progetto 2: scegliere <code>max_depth</code>. La foresta prende l'altra strada: alberi senza limiti, e tanti.`;
+}
+$('prof1').oninput=e=>{S.prof=+e.target.value;S.storia=[];nuovoAlbero1(false);disegna1();};
+$('ricampiona').onclick=()=>{S.storia.push({T:T1,acc:acc(tabella(T1,TE2),TE2)});nuovoAlbero1(true);disegna1();};
+
+// ================= 2. La foresta =================
+const NALB=[1,2,3,4,5,6,8,10,13,16,20,25,30,40,50,65,80,100,130,160,200];
+let F2=null,P2te=null,CUM=null,P2tr=null;
+function prepara2(){if(F2)return;F2=foresta(TR2,{seed:2});
+  // probabilità cumulate sul test per 1..200 alberi
+  const s=new Float64Array(TE2.n);CUM=[];const st=new Float64Array(TR2.n);P2tr=[];
+  F2.forEach((T,b)=>{for(let i=0;i<TE2.n;i++)s[i]+=prob(T,TE2.X,i);for(let i=0;i<TR2.n;i++)st[i]+=prob(T,TR2.X,i);
+    CUM.push(acc(s.map(v=>v/(b+1)),TE2));P2tr.push(acc(st.map(v=>v/(b+1)),TR2));});
+  const full=albero(TR2,tutte(TR2.n));
+  S.rif={full:acc(tabella(full,TE2),TE2)};S.sing=F2.map(T=>acc(tabella(T,TE2),TE2));
+  const st2=$('storia2');F2.slice(0,8).forEach((T,i)=>st2.appendChild(miniatura(T,'albero '+(i+1))));
+}
+let clic2=null;
+function disegna2(){prepara2();const k=NALB[S.k],A=F2.slice(0,k);$('nalbv').textContent=k===1?'1 albero':k+' alberi';
+  const fp=(a,b)=>{let s=0;for(const T of A)s+=probXY(T,a,b);return s/k;};
+  clic2=mappa($('mappa2'),fp,{ris:k>40?6:k>8?4:2,sel:S.sel});
+  [...$('storia2').children].forEach((f,i)=>f.style.opacity=i<k?1:.3);
+  $('tr2').textContent=pct(P2tr[k-1]);$('te2').textContent=pct(CUM[k-1]);
+  // voto in un punto
+  if(S.sel){const [a,b]=S.sel,v=A.map(T=>probXY(T,a,b)),m=v.reduce((x,y)=>x+y,0)/k;
+    $('voto2').innerHTML=`<div class="k">Il voto in questo punto (${Math.round(a)} giorni, ${b.toFixed(0)} km)</div>
+      <div class="voti">${v.map(p=>`<i style="background:${p>.5?'#ea580c':p<.5?'#2563eb':'#cbd5e1'};opacity:${.35+.65*Math.abs(p-.5)*2}" title="${pct(p)}"></i>`).join('')}</div>
+      <div class="barra"><i style="width:${m*100}%"></i><b></b></div>
+      <p>Media dei ${k} alberi: <b>${pct(m)}</b> di non presentarsi. <code>predict</code>: <b style="color:${m>.5?'var(--si)':'var(--no)'}">${m>.5?'non si presenta':'si presenta'}</b>${Math.abs(m-.5)<.15&&k>1?' — gli alberi litigano.':'.'}</p>`;}
+  else $('voto2').innerHTML='<div class="k">Il voto</div><p>Clicca un punto della mappa: ogni quadratino è un albero, arancione se dice «non si presenta».</p>';
+  // curva
+  const XL=44,XR=508,lx=n=>XL+Math.log(n)/Math.log(200)*(XR-XL),lo=Math.floor((Math.min(...S.sing)-.02)*20)/20,hi=Math.max(...CUM,...S.sing)+.02,Y=v=>180-(v-lo)/(hi-lo)*160;
+  let h=`<text class="axt" x="${XL}" y="12">Accuracy sul test: la foresta (linea) e i suoi alberi (punti)</text>`;
+  for(const v of [.6,.65,.7,.75,.8,.85])if(v<=hi&&v>=lo)h+=`<line x1="${XL}" x2="${XR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#f1f2f4"/><text class="tick" x="${XL-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`;
+  for(const n of [1,10,50,200])h+=`<text class="tick" x="${lx(n)}" y="198" text-anchor="middle">${n}</text>`;
+  h+=`<line x1="${XL}" x2="${XR}" y1="${Y(S.rif.full)}" y2="${Y(S.rif.full)}" stroke="#94a3b8" stroke-dasharray="4 4"/><text class="tick" x="${XR}" y="${Y(S.rif.full)-5}" text-anchor="end">un albero senza limiti</text>`;
+  S.sing.slice(0,k).forEach((v,i)=>h+=`<circle cx="${lx(i+1)}" cy="${Y(v)}" r="2.6" fill="#94a3b8" opacity=".7"/>`);
+  h+=`<text class="tick" x="${XL+4}" y="${Y(Math.min(...S.sing))+14}">● ogni albero da solo</text>`;
+  h+=`<path d="${CUM.slice(0,k).map((c,i)=>(i?'L':'M')+lx(i+1)+','+Y(c)).join('')}" fill="none" stroke="#059669" stroke-width="2.5"/>`;
+  h+=`<circle cx="${lx(k)}" cy="${Y(CUM[k-1])}" r="6" fill="#111827"/>`;
+  $('curva2').innerHTML=h;}
+$('nalb').oninput=e=>{stop2();S.k=+e.target.value;disegna2();};
+$('mappa2').onclick=e=>{if(!clic2)return;const p=clic2(e.clientX,e.clientY);if(p[0]<GX[0]||p[0]>GX[1]||p[1]<GY[0]||p[1]>GY[1])return;S.sel=p;disegna2();};
+let tim2=null;const stop2=()=>{if(tim2){clearInterval(tim2);tim2=null;$('anima2').textContent='▶ Aggiungi alberi';}};
+$('anima2').onclick=()=>{if(tim2)return stop2();if(S.k>=NALB.length-1)S.k=0;$('anima2').textContent='⏸ Pausa';
+  tim2=setInterval(()=>{S.k++;$('nalb').value=S.k;disegna2();if(S.k>=NALB.length-1)stop2();},420);};
+
+// ================= 3. Righe e colonne a caso =================
+const CACHE3={};
+function conf3(righe,col,seed){const key=[righe,col,seed].join();if(CACHE3[key])return CACHE3[key];
+  const A=foresta(TR6,{righe,colonne:col,seed}),p=probs(A,TE6);
+  const V=A.slice(0,40).map(T=>tabella(T,TE6).map(v=>v>.5?1:0));let ac=0,np=0;
+  for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){let c=0;for(let q=0;q<TE6.n;q++)c+=V[i][q]===V[j][q];ac+=c/TE6.n;np++;}
+  return CACHE3[key]={A,acc:acc(p,TE6),accordo:ac/np};}
+function domanda(T,k){return T.f[k]<0?`<span class="hint">foglia: ${T.P[k]>.5?'non si presenta':'si presenta'}</span>`
+  :`<span class="q" style="background:${COL[T.f[k]]}">${NOMI[T.f[k]]} ≤ ${String(+T.t[k].toFixed(1)).replace('.',',')}</span>`;}
+function disegna3(){
+  $('c_righe').classList.toggle('on',S.righe);$('c_righe').textContent=(S.righe?'✓ ':'✗ ')+'Righe a caso';
+  $('c_col').classList.toggle('on',S.col);$('c_col').textContent=(S.col?'✓ ':'✗ ')+'Colonne a caso';
+  const C=conf3(S.righe,S.col,S.seed3);
+  $('alberi3').innerHTML=C.A.slice(0,12).map((T,i)=>`<div class="mini"><div class="t">albero ${i+1}</div>${domanda(T,0)}
+    ${T.f[0]>=0?`<div class="sub">sì → ${domanda(T,T.L[0])}</div><div class="sub">no → ${domanda(T,T.R[0])}</div>`:''}</div>`).join('');
+  const cnt=new Array(6).fill(0);C.A.forEach(T=>cnt[T.f[0]]++);
+  let h='';const bw=820/6;
+  cnt.forEach((c,j)=>{const hh=c/200*100;h+=`<rect x="${j*bw+12}" y="${110-hh}" width="${bw-24}" height="${hh}" rx="3" fill="${COL[j]}"/>
+    <text class="lab" x="${j*bw+bw/2}" y="${104-hh}" text-anchor="middle" font-weight="700">${c}</text><text class="tick" x="${j*bw+bw/2}" y="128" text-anchor="middle">${NOMI[j]}</text>`;});
+  $('radici3').innerHTML=h+'<line x1="0" x2="820" y1="110.5" y2="110.5" stroke="#e5e7eb"/>';
+  const conf=[[true,false,'Solo righe a caso'],[true,true,'Righe e colonne a caso']];
+  $('conf3').innerHTML=conf.map(([r,c,t])=>{const Q=conf3(r,c,S.seed3);return`<div class="st ${r===S.righe&&c===S.col?'on':''}"><div class="k">${t}</div><div class="v">${pct(Q.acc)}</div><div class="d">accuracy sul test · alberi d'accordo fra loro: ${pct(Q.accordo)}</div></div>`;}).join('')
+    +(S.righe&&S.col||S.righe&&!S.col?'':`<div class="st on"><div class="k">${S.righe?'':'Senza righe a caso'}${!S.righe&&!S.col?' né colonne':''}</div><div class="v">${pct(C.acc)}</div><div class="d">alberi d'accordo fra loro: ${pct(C.accordo)}</div></div>`);
+  const tg=cnt[0];
+  $('testo3').innerHTML=!S.righe&&!S.col?`Senza niente a caso i 200 alberi vedono gli stessi dati e fanno le stesse domande: sono <b>200 copie dello stesso albero</b>, e la foresta è un albero solo.`
+    :S.righe&&!S.col?`Con le sole righe a caso ${tg} alberi su 200 cominciano da <b>giorni_attesa</b>: è di gran lunga la colonna migliore, in qualunque campione. Alberi quasi uguali fanno <b>gli stessi errori</b>, e la media non li corregge. È l'equivoco più frequente nei progetti: «tanti alberi su campioni diversi» è solo metà della foresta.`
+    :!S.righe&&S.col?`Tutti gli alberi vedono gli stessi pazienti, ma a ogni domanda possono scegliere solo fra 2 colonne a caso: già così sono diversi fra loro.`
+    :`Con anche le colonne a caso solo ${tg} alberi su 200 cominciano da giorni_attesa: gli altri devono arrangiarsi con età, distanza, visite precedenti. Alberi più diversi, errori diversi, che nella media <b>si compensano</b>: la foresta sbaglia meno. Premi <b>✓ Colonne a caso</b> per confrontare.`;}
+$('c_righe').onclick=()=>{S.righe=!S.righe;disegna3();};
+$('c_col').onclick=()=>{S.col=!S.col;disegna3();};
+$('altri3').onclick=()=>{S.seed3++;disegna3();};
+
+// ================= 4. La soglia =================
+let Q4=null;
+function prepara4(){if(Q4)return;const pf=probs(conf3(true,true,1).A,TE6),T=albero(TR6,tutte(TR6.n),{maxD:4}),pa=tabella(T,TE6);
+  const ord=p=>tutte(TE6.n).sort((a,b)=>p[b]-p[a]);Q4={pa,pf,oa:ord(pa),of:ord(pf),dist:new Set(pa).size};
+  Q4.ca=[0];Q4.cf=[0];Q4.oa.forEach((i,k)=>Q4.ca.push(Q4.ca[k]+TE6.y[i]));Q4.of.forEach((i,k)=>Q4.cf.push(Q4.cf[k]+TE6.y[i]));
+  Q4.tot=Q4.ca[TE6.n];}
+function disegna4(){prepara4();const K=S.posti,N=TE6.n,Q=Q4;$('postiv').textContent=K;
+  $('c_predict').classList.toggle('on',S.predict);
+  const na=[...Q.pa].filter(p=>p>.5).length,nf=[...Q.pf].filter(p=>p>.5).length;
+  const X0=90,W=820-X0-10,xk=k=>X0+k/N*W;let h='';
+  [['Albero',Q.oa,10,na],['Foresta',Q.of,70,nf]].forEach(([t,o,y0,ns])=>{
+    h+=`<text class="axt" x="0" y="${y0+24}">${t}</text>`;
+    o.forEach((i,k)=>{h+=`<rect x="${xk(k)}" y="${y0}" width="${W/N+.3}" height="38" fill="${TE6.y[i]?'#ea580c':'#e5e7eb'}"/>`;});
+    h+=`<rect x="${X0}" y="${y0-2}" width="${xk(K)-X0}" height="42" fill="none" stroke="#111827" stroke-width="2"/>`;
+    if(S.predict)h+=`<line x1="${xk(ns)}" x2="${xk(ns)}" y1="${y0-6}" y2="${y0+44}" stroke="#7c3aed" stroke-width="3"/><text class="tick" x="${xk(ns)+4}" y="${y0+50}" fill="#7c3aed">predict: ${ns} sopra il 50 %</text>`;
+  });
+  h+=`<text class="tick" x="${xk(K)}" y="66" text-anchor="middle" font-weight="700" fill="#111827">↑ i primi ${K}</text>`;
+  $('strisce').innerHTML=h;
+  // curva dei casi trovati
+  const XL=50,XR=810,gx=k=>XL+k/N*(XR-XL),gy=v=>220-v/Q.tot*200;
+  let g=`<text class="axt" x="${XL}" y="12">Assenti trovati chiamando i primi pazienti della fila</text>`;
+  for(const v of [0,.25,.5,.75,1]){const c=Math.round(v*Q.tot);g+=`<line x1="${XL}" x2="${XR}" y1="${gy(c)}" y2="${gy(c)}" stroke="#f1f2f4"/><text class="tick" x="${XL-6}" y="${gy(c)+4}" text-anchor="end">${c}</text>`;}
+  for(const k of [0,200,400,600,800,1000])g+=`<text class="tick" x="${gx(k)}" y="238" text-anchor="middle">${k}</text>`;
+  g+=`<path d="M${gx(0)},${gy(0)}L${gx(N)},${gy(Q.tot)}" stroke="#cbd5e1" stroke-dasharray="4 4"/><text class="tick" x="${gx(700)}" y="${gy(Q.tot*.7)+16}">a caso</text>`;
+  const linea=(c,col)=>`<path d="${c.map((v,k)=>(k?'L':'M')+gx(k).toFixed(1)+','+gy(v).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+  g+=linea(Q.ca,'#7c3aed')+linea(Q.cf,'#059669');
+  g+=`<line x1="${gx(K)}" x2="${gx(K)}" y1="20" y2="220" stroke="#111827"/>`;
+  g+=`<circle cx="${gx(K)}" cy="${gy(Q.ca[K])}" r="5" fill="#7c3aed"/><circle cx="${gx(K)}" cy="${gy(Q.cf[K])}" r="5" fill="#059669"/>`;
+  g+=`<text class="lab" x="${gx(K)+8}" y="${gy(Q.cf[K])-6}" fill="#059669" font-weight="700">foresta ${Q.cf[K]}</text><text class="lab" x="${gx(K)+8}" y="${gy(Q.ca[K])+14}" fill="#7c3aed" font-weight="700">albero ${Q.ca[K]}</text>`;
+  $('guadagno').innerHTML=g;
+  $('trov_a').textContent=Q.ca[K];$('trov_f').textContent=Q.cf[K];
+  $('trov_ad').textContent=`assenti trovati fra i primi ${K}`;$('trov_fd').textContent=`assenti trovati fra i primi ${K}`;
+  const fa=[...Q.oa].filter(i=>Q.pa[i]>.5).reduce((s,i)=>s+TE6.y[i],0),ff=[...Q.of].filter(i=>Q.pf[i]>.5).reduce((s,i)=>s+TE6.y[i],0);
+  $('pred4').innerHTML=`<div class="k">Con predict, cioè la soglia del 50 %</div><p>L'albero segnala <b>${na}</b> pazienti e trova ${fa} assenti su ${Q.tot}; la foresta ne segnala <b>${nf}</b> e ne trova ${ff}.
+   ${nf<na?`La foresta segnala di meno, quindi «se ne lascia sfuggire» di più. Ma a parità di posti trova ${Q.cf[K]>=Q.ca[K]?'<b>più</b>':'meno'} assenti.`:''}
+   L'albero di profondità 4 dà solo ${Q.dist} probabilità diverse, una per foglia: tanti pazienti a pari merito.</p>`;}
+$('posti').oninput=e=>{S.posti=+e.target.value;disegna4();};
+$('c_predict').onclick=()=>{S.predict=!S.predict;disegna4();};
+
+// ================= 5. L'importanza =================
+const CACHE5={};
+function imp5(caso){if(CACHE5[caso])return CACHE5[caso];const Dtr=caso?TR7:TR6,Dte=caso?TE7:TE6,F=Dtr.X.length;
+  const A=caso?foresta(TR7,{seed:1}):conf3(true,true,1).A;const imp=new Float64Array(F);A.forEach(T=>T.imp.forEach((v,j)=>imp[j]+=v/A.length));
+  const base=acc(probs(A,Dte),Dte),r=rng(5),perm=new Float64Array(F);
+  for(let j=0;j<F;j++){for(let rep=0;rep<5;rep++){const X=Dte.X.slice();X[j]=Float64Array.from(mescola([...Dte.X[j]],r));perm[j]+=(base-acc(probs(A,{X,y:Dte.y,n:Dte.n}),Dte))/5;}}
+  return CACHE5[caso]={imp,perm,F};}
+function disegna5(){const C=imp5(S.caso),F=C.F;$('c_caso').classList.toggle('on',S.caso);
+  $('c_caso').textContent=S.caso?'− Togli la colonna a caso':'+ Aggiungi una colonna di numeri a caso';
+  const grafico=(x0,titolo,v,fmt)=>{const ord=[...Array(F).keys()].sort((a,b)=>v[b]-v[a]),mx=Math.max(...v,.01),W=230;
+    let h=`<text class="axt" x="${x0}" y="14">${titolo}</text>`;
+    ord.forEach((j,k)=>{const y=30+k*36,w=Math.max(0,v[j])/mx*W;
+      h+=`<text class="lab" x="${x0+130}" y="${y+16}" text-anchor="end" ${j===6?'fill="#dc2626" font-weight="700"':''}>${NOMI[j]}</text>
+        <rect x="${x0+138}" y="${y+3}" width="${w}" height="20" rx="3" fill="${COL[j]}"/><text class="tick" x="${x0+144+w}" y="${y+17}">${fmt(v[j])}</text>`;});
+    return h;};
+  const h=grafico(0,'feature_importances_ (sul training)',C.imp,v=>v.toFixed(2).replace('.',','))
+    +grafico(420,'permutation_importance (sul test)',C.perm,v=>(v>=0?'−':'+')+Math.abs(v*100).toFixed(1).replace('.',',')+' punti');
+  $('imp5').setAttribute('viewBox',`0 0 820 ${40+F*36}`);$('imp5').innerHTML=h;
+  if(S.caso){const r1=1+[...C.imp].filter(v=>v>C.imp[6]).length,r2=1+[...C.perm].filter(v=>v>C.perm[6]).length;
+    $('rank5').innerHTML=`<div class="k">La colonna a caso</div><p>Numeri da 1 a 999, estratti a caso: non hanno niente a che fare con le assenze. <code>feature_importances_</code> la mette al <b>${r1}° posto su 7</b>, sopra colonne vere. Mescolandola nel test, l'accuracy cambia di ${(Math.abs(C.perm[6])*100).toFixed(1).replace('.',',')} punti: niente.</p>`;}
+  else $('rank5').innerHTML=`<div class="k">Le sei colonne</div><p>Le due misure mettono <b>giorni_attesa</b> in cima. Il resto dell'ordine cambia. Ora aggiungi una colonna di numeri a caso.</p>`;}
+$('c_caso').onclick=()=>{S.caso=!S.caso;$('rank5').innerHTML='<p class="hint">Calcolo…</p>';setTimeout(disegna5,30);};
+
+// ---------- controlli ----------
+const DIS=[disegna1,disegna2,disegna3,disegna4,disegna5];
+function tab(t){S.tab=t;stop2();$('modi').querySelectorAll('a').forEach(a=>a.classList.toggle('on',+a.dataset.t===t));
+  DIS.forEach((_,i)=>$('t'+i).hidden=i!==t);setTimeout(DIS[t],0);}
+$('modi').querySelectorAll('a').forEach(a=>a.onclick=()=>tab(+a.dataset.t));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'&&S.tab<4)tab(S.tab+1);if(e.key==='ArrowLeft'&&S.tab>0)tab(S.tab-1);if(e.key==='f'&&!$('fs').hidden)$('fs').click();});
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(document.fullscreenEnabled||document.webkitFullscreenEnabled){$('fs').hidden=false;
+  $('fs').onclick=()=>{if(fsOn())return(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{if(window.parent!==window)window.open(location.href,'_blank');});};
+  const lab=()=>$('fs').textContent=fsOn()?'✕ Esci dallo schermo intero':'⛶ Schermo intero';
+  document.addEventListener('fullscreenchange',lab);document.addEventListener('webkitfullscreenchange',lab);}
+nuovoAlbero1(false);tab(0);
+if(window.parent!==window&&window.ResizeObserver)new ResizeObserver(()=>parent.postMessage({esplorazione:document.body.scrollHeight},'*')).observe(document.body);
+</script>
+</body></html>

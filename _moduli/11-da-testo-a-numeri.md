@@ -11,7 +11,7 @@ idea: "Una macchina non legge: conta. Prima le parole, poi i token, i pezzi di p
 hours: 1
 concepts_new: [bag of words, CountVectorizer, token, tokenizzatore]
 concepts_required: [random forest, train/test, pandas, funzioni, Colab]
-explorations: []
+explorations: [tokenizzatore]
 slides_pdf:
 slides:
   - titolo: Lezione 13
