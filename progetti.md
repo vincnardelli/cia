@@ -28,9 +28,9 @@ Il voto si costruisce con tre progetti, uno per ogni sezione del corso. Il voto 
   <a href="{{ site.baseurl }}/progetti/3/" class="sezione sezione--3">
     <div class="sezione__n">Progetto 3 · individuale</div>
     <div class="sezione__t">Il progetto finale</div>
-    <div class="sezione__d">Sezione 3, LLM e agenti. Un problema da risolvere con tutti gli strumenti del corso.</div>
-    <div class="sezione__w"><strong>18 punti + 3 bonus</strong> (60%) · assegnato a dicembre →</div>
+    <div class="sezione__d">Sezione 3, LLM e agenti. Un lavoro a tema libero sugli argomenti del corso, discusso insieme il giorno dell'esame.</div>
+    <div class="sezione__w"><strong>18 punti + 3 bonus</strong> (60%) · preappello venerdì 11 dicembre, poi appelli di gennaio e febbraio →</div>
   </a>
 </div>
 
-Ogni progetto ha la sua pagina. Il testo e la consegna del secondo e del terzo vengono pubblicati quando li assegno.
+Ogni progetto ha la sua pagina, con il testo, la consegna e le scadenze.
