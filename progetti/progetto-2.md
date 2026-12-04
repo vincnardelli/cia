@@ -16,16 +16,18 @@ nav_order: 2
 
 Le iscrizioni sono chiuse. Otto gruppi, formati a caso tra gli iscritti; a ogni gruppo è toccato, sempre a caso, un dataset diverso. Il numero del gruppo è quello da usare nei nomi dei file e nell'oggetto dell'email.
 
-| Gruppo | Dataset | Componenti |
-|---|---|---|
-| **1** | [Chiusura del conto corrente]({{ site.baseurl }}/progetti/2/banca_conti/) | Claudia Iattarelli, Francesca Maria Monfreda, Giovanna Fucci, Virginia Piccolo |
-| **2** | [Riammissioni ospedaliere entro 30 giorni]({{ site.baseurl }}/progetti/2/sanita_riammissioni/) | Alessandro Pio Minna, Alessia Maiorano, Francesco Pollastrini, Giuseppe Alvisi |
-| **3** | [Riacquisto entro 90 giorni]({{ site.baseurl }}/progetti/2/ecommerce_riacquisto/) | Antonella Rifino, Giulia Di Nucci, Lina Pagnotta, Lorenzo Rischia |
-| **4** | [Visite prenotate e non disdette]({{ site.baseurl }}/progetti/2/sanita_prenotazioni/) | Biagio Ramone, Dimitri Rusu, Elena Anna Ronghi, Rosario Clausi |
-| **5** | [Dimissioni volontarie entro dodici mesi]({{ site.baseurl }}/progetti/2/risorse_umane_dimissioni/) | Alfonso Santilli, Leonardo Cidda, Martina Galanti, Priscilla Poggioli |
-| **6** | [Insolvenze sul credito al consumo]({{ site.baseurl }}/progetti/2/banca_prestiti/) | Alberto Miele, Domenico Giacobbe, Francesco Licciardello, Samuele Giaimo |
-| **7** | [Sinistri RC auto entro dodici mesi]({{ site.baseurl }}/progetti/2/assicurazioni_sinistri/) | Andrea Maria Blandino, Francesca Preci, Lorenzo Giuseppe Purcaro, Vasco Valente Capotondi |
-| **8** | [Consegne in ritardo]({{ site.baseurl }}/progetti/2/logistica_consegne/) | Federica Anna Salzarulo, Marco Rizzi, Maurizio Giaquinto, Sara Mastrogiacomo |
+I progetti sono stati valutati. Il voto è lo stesso per tutti i componenti che hanno partecipato al lavoro: un giudizio da 0 a 3 sul progetto, più fino a 1 punto per il confronto facoltativo con la random forest. Per domande sul voto del tuo gruppo scrivimi a [vincenzo.nardelli@unicatt.it](mailto:vincenzo.nardelli@unicatt.it?subject=CIA%20Progetto%202%20-%20Voto).
+
+| Gruppo | Dataset | Componenti | Voto (su 3) | Random forest | Totale |
+|---|---|---|---|---|---|
+| **1** | [Chiusura del conto corrente]({{ site.baseurl }}/progetti/2/banca_conti/) | Claudia Iattarelli, Francesca Maria Monfreda, Giovanna Fucci | 2 | +1 | **3** |
+| **2** | [Riammissioni ospedaliere entro 30 giorni]({{ site.baseurl }}/progetti/2/sanita_riammissioni/) | Alessandro Pio Minna, Alessia Maiorano, Giuseppe Alvisi | 2 | +1 | **3** |
+| **3** | [Riacquisto entro 90 giorni]({{ site.baseurl }}/progetti/2/ecommerce_riacquisto/) | Antonella Rifino, Giulia Di Nucci, Lorenzo Rischia | 3 | +1 | **4** |
+| **4** | [Visite prenotate e non disdette]({{ site.baseurl }}/progetti/2/sanita_prenotazioni/) | Biagio Ramone, Dimitri Rusu, Elena Anna Ronghi, Rosario Clausi | 3 | +1 | **4** |
+| **5** | [Dimissioni volontarie entro dodici mesi]({{ site.baseurl }}/progetti/2/risorse_umane_dimissioni/) | Alfonso Santilli, Leonardo Cidda, Martina Galanti, Priscilla Poggioli | 3 | +1 | **4** |
+| **6** | [Insolvenze sul credito al consumo]({{ site.baseurl }}/progetti/2/banca_prestiti/) | Alberto Miele, Domenico Giacobbe, Francesco Licciardello, Samuele Giaimo | 3 | +1 | **4** |
+| **7** | [Sinistri RC auto entro dodici mesi]({{ site.baseurl }}/progetti/2/assicurazioni_sinistri/) | Andrea Maria Blandino, Francesca Preci, Lorenzo Giuseppe Purcaro, Vasco Valente Capotondi | 3 | +1 | **4** |
+| **8** | [Consegne in ritardo]({{ site.baseurl }}/progetti/2/logistica_consegne/) | Federica Anna Salzarulo, Marco Rizzi, Maurizio Giaquinto, Sara Mastrogiacomo | 3 | +1 | **4** |
 
 ## Il progetto
 
