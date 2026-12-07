@@ -21,10 +21,6 @@ codice:
   - titolo: lezione_15.ipynb
     descr: il codice della lezione 15, in Colab con la GPU
     file: codice/15/lezione_15.ipynb
-dati:
-  - titolo: recensioni_negozio.csv
-    descr: 594 recensioni di un negozio online, positive o negative
-    file: dati/recensioni_negozio.csv
 ---
 
 {% assign img = site.baseurl | append: "/assets/images/moduli/12/" %}
@@ -33,21 +29,21 @@ dati:
 
 Nel [modulo 11](../11-da-testo-a-numeri/) BERT imparava indovinando la parola **nascosta**: così impara a capire i testi. Un **GPT** ha lo stesso motore, token, una riga di numeri per token, attenzione, ma un esercizio diverso: indovina la parola **dopo**. Così impara a scrivere. Tre domande: come si allena, come scrive, come lo si adatta ai propri testi.
 
-Gli esempi sono di GePpeTto, un GPT italiano piccolo (109 milioni di numeri) che in Colab gira sulla GPU gratuita.
+Gli esempi sono di Qwen3.5, un modello aperto uscito nel 2026, nella taglia più piccola (circa 750 milioni di numeri): in Colab gira sulla GPU gratuita.
 
 ## Il prossimo token
 
-Un GPT fa una cosa sola: dato un testo, guarda le parole già scritte e dà una **probabilità** a ognuno dei token del suo vocabolario (qui 30.000). Per *Il mio ordine è arrivato in*:
+Un GPT fa una cosa sola: dato un testo, guarda le parole già scritte e dà una **probabilità** a ognuno dei token del suo vocabolario (qui 248.000). Per *Il mio ordine è arrivato in*:
 
 | token | probabilità |
 |---|---:|
-| ritardo | 19,7 % |
-| tempo | 10,0 % |
-| fretta | 4,1 % |
-| un | 3,1 % |
-| questo | 2,2 % |
+| ritardo | 12,3 % |
+| un | 6,2 % |
+| *spazio* | 4,5 % |
+| una | 4,0 % |
+| tempo | 2,0 % |
 
-Tutto il resto, scrivere e rispondere, viene da qui.
+Anche lo spazio è un token: di solito dopo viene un numero, come in *arrivato in 10 giorni*. Tutto il resto, scrivere e rispondere, viene da qui.
 
 L'attenzione è quella del modulo 11: punteggi, pesi, media pesata. C'è una differenza sola. In BERT la parola nascosta guarda a sinistra e a destra; in GPT ogni token può guardare solo quelli che vengono **prima**. Per questo GPT sa scrivere: quando scrive, le parole dopo non esistono ancora.
 
@@ -57,12 +53,12 @@ Come BERT, anche un GPT parte con numeri a caso e impara indovinando. La parola 
 
 | il modello ha letto | nel testo viene | probabilità che le dava |
 |---|---|---:|
-| Il | mio | 0,7 % |
+| Il | mio | 0,5 % |
 | Il mio | ordine | 0,0 % |
-| Il mio ordine | è | 9,6 % |
-| Il mio ordine è | arrivato | 0,0 % |
-| Il mio ordine è arrivato | in | 2,8 % |
-| Il mio ordine è arrivato in | ritardo | 19,7 % |
+| Il mio ordine | è | 23,5 % |
+| Il mio ordine è | arrivato | 0,2 % |
+| Il mio ordine è arrivato | in | 9,4 % |
+| Il mio ordine è arrivato in | ritardo | 12,3 % |
 
 A ogni esercizio il modello guarda quanta probabilità aveva dato alla parola giusta e, se era poca, corregge un po' tutti i suoi numeri. Ripetuto su miliardi di frasi, per settimane, su migliaia di GPU: è il **pre-training**. Si fa una volta sola, e lo fa chi costruisce il modello.
 
@@ -70,58 +66,58 @@ I numeri del modello si chiamano **parametri**: la tabella dei token più l'atte
 
 | modello | anno | parametri |
 |---|---|---:|
-| GePpeTto (il nostro) | 2020 | 109 milioni |
-| GPT-2 | 2019 | 1,5 miliardi |
-| GPT-3 | 2020 | 175 miliardi |
-| i modelli di oggi | | non dichiarati |
+| Qwen3.5 piccolo (il nostro) | 2026 | 0,8 miliardi |
+| gpt-oss, il modello aperto di OpenAI | 2025 | 117 miliardi |
+| Qwen3.5 grande | 2026 | 397 miliardi |
+| Qwen3.8, il più grande | 2026 | 2.400 miliardi |
+| ChatGPT, Claude, Gemini | 2026 | non dichiarati |
 
 ## Come scrive
 
-Per scrivere, il modello sceglie un token, lo attacca in fondo al testo e ricomincia. Scegliendo ogni volta il più probabile: *Il mio ordine è arrivato in* → *ritardo* → *,* → *ma* → *non* → … fino a «Il mio ordine è arrivato in ritardo, ma non ho potuto fare nulla per impedirmi di farlo». Una frase in italiano corretto che nessuno ha mai scritto; e nessun ordine è mai arrivato.
+Per scrivere, il modello sceglie un token, lo attacca in fondo al testo e ricomincia. Scegliendo ogni volta il più probabile: *Il mio ordine è arrivato in* → *ritardo* → *,* → *ma* → *non* → … fino a «Il mio ordine è arrivato in ritardo, ma non è stato il primo». Una frase in italiano corretto che nessuno ha mai scritto; e nessun ordine è mai arrivato.
 
-Di solito il token non si prende sempre il più probabile: si **sorteggia**, con le probabilità come pesi. La **temperatura** regola il sorteggio. Bassa, vincono quasi sempre i token più probabili e il testo è prudente e ripetitivo; alta, hanno una possibilità anche quelli improbabili e il testo è vario, ma perde il filo.
+Di solito il token non si prende sempre il più probabile: si **sorteggia**, con le probabilità come pesi. La **temperatura** regola il sorteggio. Bassa, vincono quasi sempre i token più probabili e il testo è prudente e ripetitivo; alta, hanno una possibilità anche quelli improbabili e il testo è vario, ma perde il filo. A 1,5 questo modello esce perfino dall'italiano: nel vocabolario ci sono tutte le lingue.
 
 ![Le probabilità del prossimo token a temperatura 0,5, 1 e 1,5]({{ img }}temperatura.png)
 
 ## Non sa: completa
 
-Un modello di linguaggio non cerca la risposta giusta: continua il testo con parole plausibili. Per *La capitale d'Italia è*, GePpeTto dà a *Milano* il 2,9 % e a *Roma* l'1,6 %. Se il sorteggio pesca *Milano*, lo scrive con la stessa sicurezza con cui scriverebbe *Roma*. Sono le **allucinazioni**: il modello risponde sempre, anche quando non sa. I modelli grandi sbagliano molto meno, ma funzionano allo stesso modo.
+Un modello di linguaggio non cerca la risposta giusta: continua il testo con parole plausibili. Quando la risposta giusta è anche la più plausibile, indovina: per *La capitale d'Italia si chiama* dà a *Roma* il 60,7 %. Ma *Milano* ha il 10,6 %: con il sorteggio, una volta su dieci scrive una capitale sbagliata, con la stessa sicurezza.
+
+E quando non può sapere, risponde lo stesso. Di un negozio che abbiamo inventato noi, *Il negozio Rossi e Figli di Piacenza è stato fondato nel*, scrive «1997 da un gruppo di imprenditori che hanno deciso di aprire un negozio di abbigliamento e accessori per bambini». Sono le **allucinazioni**. I modelli grandi sbagliano molto meno, ma funzionano allo stesso modo.
 
 ## Il fine-tuning
 
-GePpeTto sa l'italiano, ma non conosce il nostro negozio: se gli si chiede di continuare *Recensione:*, parla di libri. Il **fine-tuning** è continuare lo stesso allenamento, per poco tempo, sui propri testi: il modello non parte da numeri a caso, parte da quello che sa già.
+Qwen3.5 sa l'italiano, ma non conosce il nostro negozio: se gli si chiede di continuare *Recensione:*, parla di libri. Il **fine-tuning** è continuare lo stesso allenamento, per poco tempo, sui propri testi: il modello non parte da numeri a caso, parte da quello che sa già.
 
-Gli esempi sono le 415 recensioni del training, tutte nella stessa forma:
+Gli esempi sono le 415 recensioni del training del [modulo 11](../11-da-testo-a-numeri/), tutte nella stessa forma:
 
 ```
 Recensione: Materiale scadente. Pacco arrivato integro. Soldi buttati.
 Giudizio: negativa
 ```
 
-```python
-allenatore = Trainer(model=gpt, args=regole, train_dataset=dati,
-                     data_collator=DataCollatorForLanguageModeling(tok, mlm=False))
-allenatore.train()            # il fit della foresta
-```
+Un minuto su un portatile. L'errore, cioè quanto il modello si sorprende davanti alla parola giusta, scende a ogni passo:
 
-Quindici secondi sulla GPU. L'errore, cioè quanto il modello si sorprende davanti alla parola giusta, scende a ogni passo:
+![L'errore durante il fine-tuning scende da 3,3 a 0,7]({{ img }}errore.png)
 
-![L'errore durante il fine-tuning scende da 2,1 a 0,5]({{ img }}errore.png)
+Dopo, alla stessa richiesta il modello risponde «Lo uso tutti i giorni. La tazza è resistente. La tazza è comoda. Giudizio: positiva»: ha imparato lo stile del negozio e la forma degli esempi, e il giudizio lo aggiunge da solo.
 
-Dopo, alla stessa richiesta il modello risponde «Preso in offerta. La giacca è bellissima. Arrivato prima del previsto. Sono soddisfatto. Giudizio: positiva»: ha imparato lo stile del negozio e la forma degli esempi, e il giudizio lo aggiunge da solo.
-
-Quella forma serve anche a **classificare**: si scrive la recensione, ci si ferma dopo *Giudizio:* e si guarda il prossimo token. Per *Il pacco è arrivato in ritardo e la scatola era rotta* il modello dice *negativa* all'83 %. Sul test indovina tutte le recensioni; sulle 16 con parole mai viste:
+Quella forma serve anche a **classificare**: si scrive la recensione, ci si ferma dopo *Giudizio:* e si guarda il prossimo token. Per *Il pacco è arrivato in ritardo e la scatola era rotta* il modello dice *negativa* al 97,5 %. Sulle 16 recensioni con parole mai viste:
 
 | | 16 recensioni nuove |
 |---|---:|
 | foresta sulle parole | 50 % |
 | foresta sui token | 75 % |
-| foresta sugli embeddings | **93,8 %** |
-| GPT piccolo con il fine-tuning | 75 % |
+| foresta sugli embeddings | 93,8 % |
+| Qwen3.5 prima del fine-tuning | 0 % |
+| Qwen3.5 dopo il fine-tuning | **93,8 %** |
 
-È un modello piccolo, allenato per pochi secondi su 415 esempi: fa come la foresta sui token, meno degli embeddings. In Colab il numero può cambiare di poco.
+Prima del fine-tuning il modello rispondeva con un voto, «4,5», mai con *positiva* o *negativa*. Dopo ne indovina 15 su 16, e tutte quelle del test.
 
-Il fine-tuning cambia i numeri del modello. Dopo, per *Il mio ordine è arrivato in* la probabilità di *ritardo* passa dal 19,7 % al 99,9 %: il modello si è **specializzato**, e ha perso un po' della varietà di prima.
+Oggi di solito non si ritoccano tutti i numeri del modello: se ne aggiunge un piccolo gruppo e si allenano solo quelli. Qui un milione su 753 milioni, lo 0,14 %. Per questo basta un portatile, e il modello di partenza resta intatto.
+
+In aula il fine-tuning si guarda nelle slide: il notebook usa il modello per prevedere e scrivere.
 
 ## Da GPT a ChatGPT
 
