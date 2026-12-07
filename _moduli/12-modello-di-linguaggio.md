@@ -11,7 +11,7 @@ idea: "Un GPT prevede il prossimo token. Lo impara indovinando la parola dopo su
 hours: 2
 concepts_new: [GPT, prossimo token, pre-training, parametri, temperatura, allucinazioni, fine-tuning]
 concepts_required: [token, embeddings, BERT, attenzione, train/test, Colab]
-explorations: []
+explorations: [come-impara-gpt, prossimo-token]
 slides_pdf:
 slides:
   - titolo: Lezione 15

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il prossimo token</title>
+<style>
+  :root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--soft:#f8fafc;--p1:#2563eb;--p2:#059669;--p3:#7c3aed;--ar:#ea580c;--ok:#16a34a;--ko:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;padding:12px 14px;font-size:14px;line-height:1.45}
+  [hidden]{display:none!important}
+  .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .modi{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px;align-items:flex-end;flex-wrap:wrap}
+  .modi a{padding:8px 13px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;color:var(--ink);white-space:nowrap}
+  .modi a b{color:var(--muted);margin-right:4px}
+  .modi a:hover{border-color:var(--line)}
+  .modi a.on{border-color:var(--p2);color:var(--p2)}
+  .modi a.on b{color:var(--p2)}
+  .fs{margin-left:auto;align-self:center;font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+  .row{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+  .chip{font:inherit;font-size:12.5px;font-weight:600;line-height:1.2;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer;text-align:left}
+  .chip.on{border-color:var(--p2);background:var(--p2);color:#fff}
+  .btn{font:inherit;font-weight:700;border:1px solid var(--p2);background:var(--p2);color:#fff;border-radius:8px;padding:7px 13px;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--p2)}
+  .btn.ar{border-color:var(--ar);background:var(--ar)}
+  .btn.vi{border-color:var(--p3);background:var(--p3)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .side{display:flex;flex-direction:column;gap:10px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+  .card p{margin:4px 0 0}
+  .card.si{background:#ecfdf5;border-color:#a7f3d0}.card.si .k{color:var(--p2)}
+  .card.av{background:#fff7ed;border-color:#fed7aa}.card.av .k{color:var(--ar)}
+  .due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .big{display:flex;gap:10px;flex-wrap:wrap}
+  .st{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:118px;background:#fff;flex:1}
+  .st .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .st .d{font-size:12px;color:var(--muted)}
+  .hint{color:var(--muted);font-size:12.5px}
+  .sp{color:#94a3b8}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  code.tk{background:#f1f5f9;border-radius:4px;padding:1px 4px;font-size:13px;white-space:pre}
+  .carica{padding:40px;text-align:center;color:var(--muted)}
+  /* il testo da continuare */
+  .frase{font-size:21px;font-weight:600;line-height:1.9;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:58px}
+  .buco{display:inline-block;border:2px solid var(--p1);background:#dbeafe;border-radius:6px;padding:0 9px;font-weight:800;color:var(--p1);line-height:1.5;margin-left:4px}
+  .nt{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;white-space:pre;line-height:1.25;border-radius:5px;margin:3px 0;padding:1px 0}
+  .nt span{border-radius:5px;padding:0 1px}
+  .nt small{font-size:10.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;padding:0 4px}
+  .nt.max span{background:#ffedd5;color:#9a3412}
+  .nt.sorte span{background:#ede9fe;color:#5b21b6}
+  .nt.fuori span{background:#fff;color:#94a3b8;outline:1px dashed #94a3b8}
+  .nt.cl{cursor:pointer}.nt.sel span{outline:2px solid var(--ink)}
+  /* i passi della scheda 1 */
+  .passo{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff;animation:entra .35s ease}
+  .passo h3{margin:0 0 2px;font-size:15px;display:flex;gap:8px;align-items:center}
+  .passo h3 b{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--p2);color:#fff;font-size:12.5px;align-items:center;justify-content:center;flex:none}
+  .passo>p{margin:0 0 8px;color:var(--muted);font-size:13px}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .toks{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-start}
+  .tok{display:inline-flex;flex-direction:column;align-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;padding:3px 6px;border-radius:5px;white-space:pre;border:1px solid rgba(0,0,0,.06)}
+  .tok small{font-size:10px;color:#475569;margin-top:1px}
+  table.righe{border-collapse:collapse;font-size:13px}
+  table.righe td{padding:2px 7px 2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.righe td.n{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;text-align:right;color:#334155}
+  table.righe td.e{color:var(--muted);font-size:12px}
+  .scorri{overflow-x:auto}
+  .att{position:relative;display:inline-flex;gap:8px;align-items:flex-start;padding-top:84px;white-space:nowrap}
+  .att svg{position:absolute;left:0;top:0;pointer-events:none}
+  .at{display:inline-flex;flex-direction:column;align-items:center;font-family:ui-monospace,Menlo,monospace;font-size:15px;padding:3px 7px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;white-space:pre}
+  .at small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:11.5px;font-weight:700;color:var(--p1);margin-top:2px}
+  .at.ult{border:2px solid var(--p1);background:#dbeafe}
+  .at.dopo{border:1px dashed #cbd5e1;color:#cbd5e1}.at.dopo small{color:#cbd5e1;font-weight:500}
+  /* barre */
+  .barre{display:grid;gap:4px}
+  .b{display:grid;grid-template-columns:minmax(84px,150px) minmax(0,1fr) 62px;gap:8px;align-items:center;border-radius:6px;padding:1px 4px}
+  .b .bt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+  .b .bb{height:17px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+  .b .bb i{display:block;height:100%;border-radius:4px;background:var(--p1);min-width:2px;transition:width .2s}
+  .b .bp{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;text-align:right}
+  .b.resto .bt{color:var(--muted);font-size:12.5px}.b.resto .bb i{background:#94a3b8}.b.resto .bp{color:var(--muted)}
+  .b.on{background:#fff7ed;outline:2px solid var(--ar)}
+  .b.on.sorte{background:#f5f3ff;outline-color:var(--p3)}
+  .b.sub .bt{font-size:12.5px}
+  /* la striscia del sorteggio */
+  .str{position:relative;display:flex;height:22px;border-radius:5px;background:#cbd5e1;margin:26px 0 4px}
+  .str i{display:block;height:100%;border-right:1px solid #fff;transition:width .2s}
+  .str i:first-child{border-radius:5px 0 0 5px}
+  .str b{position:absolute;top:-20px;transform:translateX(-50%);font-size:15px;line-height:1;color:var(--p3)}
+  .str b::after{content:"";position:absolute;left:50%;top:17px;height:28px;border-left:2px solid var(--p3)}
+  .str b.via{color:#64748b;font-size:12px;top:-16px}.str b.via::after{top:13px;height:25px;border-left:1px dashed #64748b}
+  .b.senza .bt code{background:none;color:#94a3b8}.b.senza .bb i{opacity:.35}
+  .pan{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+  .pan h3{margin:0 0 6px;font-size:14px}
+  .msg{border-radius:10px;padding:9px 13px;margin:0 0 10px;border:1px solid #fed7aa;background:#fff7ed}
+  /* temperatura */
+  input[type=range]{width:100%;accent-color:var(--p2);margin:0}
+  .cursore{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 0 4px}
+  .cursore .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:58px;text-align:right}
+  .estremi{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 68px 10px 96px}
+  .testo{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:8px}
+  .testo.on{border-color:var(--p2);box-shadow:0 0 0 2px #a7f3d0}
+  .testo .r{display:flex;gap:8px;align-items:center;margin-bottom:3px}
+  .testo .q{font-size:14.5px;overflow-wrap:anywhere}
+  .testo .q b{font-weight:600;color:#9a3412;background:#ffedd5;border-radius:4px;padding:0 2px}
+  /* non sa */
+  .caso{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-width:0}
+  .caso.no{border-top:4px solid var(--ko)}.caso.si{border-top:4px solid var(--ok)}
+  .caso .frase{font-size:17px;line-height:1.7;min-height:0;margin:8px 0}
+  .caso .chip{margin:0 4px 5px 0;font-weight:500}
+  .verita{font-size:13px;border-radius:8px;padding:6px 10px;margin:8px 0 0;background:var(--soft);border:1px solid var(--line)}
+  .altri{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px}
+  .altri li{padding:3px 0;border-bottom:1px solid #f1f5f9;overflow-wrap:anywhere}
+  .altri li b{font-weight:600;color:#5b21b6;background:#ede9fe;border-radius:4px;padding:0 2px}
+  @media (max-width:760px){.due{grid-template-columns:1fr}.frase{font-size:18px}.b{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 58px}.estremi{margin-left:0;margin-right:0}.att{gap:4px}.at{font-size:12.5px;padding:3px 4px}.at small{font-size:10px}}
+  /* schermo intero 16:9: a sinistra si lavora, a destra i testi */
+  html:fullscreen{background:#fff}
+  html:fullscreen body{height:100vh;overflow:hidden;display:flex;flex-direction:column;padding:14px 26px;font-size:15px}
+  html:fullscreen .pannello{flex:1;min-height:0}
+  html:fullscreen .grid{height:100%;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,480px);gap:24px}
+  html:fullscreen .vis{min-height:0;overflow-y:auto;padding-right:4px}
+  html:fullscreen .side{overflow-y:auto;min-height:0}
+  html:fullscreen .frase{font-size:25px}
+  html:fullscreen .b .bb{height:20px}
+</style></head><body>
+
+<nav class="modi" id="modi">
+  <a data-t="0" class="on"><b>1</b>Il prossimo token</a>
+  <a data-t="1"><b>2</b>Scrivere</a>
+  <a data-t="2"><b>3</b>La temperatura</a>
+  <a data-t="3"><b>4</b>Non sa: completa</a>
+  <button class="fs" id="fs" hidden>⛶ Schermo intero</button>
+</nav>
+<div class="carica" id="carica">Carico i numeri del modello…</div>
+
+<!-- ============ 1. Il prossimo token ============ -->
+<section class="pannello" id="t0" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row"><span class="k">Inizio</span><span id="inizi1" style="display:contents"></span></div>
+    <div class="row">
+      <span class="k">Passo</span><span id="passi1" style="display:contents"></span>
+      <button class="btn" id="avanti">Avanti ▶</button>
+      <button class="btn alt" id="tutti1">Mostra tutto</button>
+    </div>
+    <div class="passo" id="p1"><h3><b>1</b>Il testo</h3><p>Il modello riceve un testo e deve dire che cosa viene dopo.</p><div class="frase" id="frase1"></div></div>
+    <div class="passo" id="p2"><h3><b>2</b>I token</h3><p id="d2"></p><div class="toks" id="toks1"></div></div>
+    <div class="passo" id="p3"><h3><b>3</b>Una riga di numeri per token</h3><p id="d3"></p><div class="scorri"><table class="righe" id="righe1"></table></div></div>
+    <div class="passo" id="p4"><h3><b>4</b>L'attenzione guarda solo indietro</h3><p id="d4"></p><div class="scorri"><div class="att" id="att1"></div></div><p class="hint" id="n4" style="margin:8px 0 0"></p></div>
+    <div class="passo" id="p5"><h3><b>5</b>Una probabilità per ogni token</h3><p id="d5"></p><div class="barre" id="barre1"></div></div>
+  </div>
+  <div class="side">
+    <div class="card si"><div class="k">Cosa guardare</div><p id="cosa1"></p></div>
+    <div class="card"><div class="k">Il modello</div><p id="modello1"></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 2. Scrivere ============ -->
+<section class="pannello" id="t1" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row"><span class="k">Inizio</span><span id="inizi2" style="display:contents"></span></div>
+    <div class="frase" id="frase2"></div>
+    <div class="row" style="margin:10px 0">
+      <button class="btn ar" id="piu">＋ Il più probabile</button>
+      <button class="btn vi" id="sorte">＋ Sorteggia</button>
+      <button class="btn alt" id="indietro">↩ Un passo indietro</button>
+      <button class="btn alt" id="dacapo">↻ Da capo</button>
+      <span class="hint" id="conta2"></span>
+    </div>
+    <div class="msg" id="msg2" hidden></div>
+    <div class="due">
+      <div class="pan"><h3>Da dove è uscito l'ultimo token</h3><div id="fatto2"></div></div>
+      <div class="pan"><h3>Le probabilità per il prossimo</h3><div id="prossimo2"></div></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card si"><div class="k">Cosa guardare</div><p id="cosa2"></p></div>
+    <div class="card"><div class="k">Com'è fatta questa scheda</div><p id="come2"></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 3. La temperatura ============ -->
+<section class="pannello" id="t2" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="row"><span class="k">Inizio</span><span id="inizi3" style="display:contents"></span></div>
+    <div class="cursore"><span class="k">Temperatura</span><input type="range" id="temp" min="0" max="19" step="1" value="9"><span class="v" id="tempv"></span></div>
+    <div class="estremi"><span>bassa: vincono i più probabili</span><span>alta: una possibilità anche agli improbabili</span></div>
+    <div class="due">
+      <div class="pan">
+        <h3>Il prossimo token dopo «<span id="frase3"></span>»</h3>
+        <div class="barre" id="barre3"></div>
+        <div class="str" id="str3" style="margin-top:14px"></div>
+        <div class="hint">La striscia del sorteggio: più un token è probabile, più il suo pezzo è largo. In grigio tutti gli altri.</div>
+        <div class="big" style="margin-top:10px">
+          <div class="st"><div class="k">Il più probabile</div><div class="v" id="s3a"></div></div>
+          <div class="st"><div class="k">Si dividono il 90 %</div><div class="v" id="s3b"></div><div class="d" id="s3bd"></div></div>
+        </div>
+      </div>
+      <div class="pan">
+        <h3>Testi scritti dal modello con il sorteggio</h3>
+        <div id="testi3"></div>
+        <div class="hint">Testi veri, scritti dal modello e salvati prima: 30 token, fino al primo a capo. Clicca una temperatura per portarci il cursore.</div>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card si"><div class="k">Cosa guardare</div><p id="cosa3"></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 4. Non sa: completa ============ -->
+<section class="pannello" id="t3" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="due">
+      <div class="caso no" id="caso_no"></div>
+      <div class="caso si" id="caso_si"></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card si"><div class="k">Cosa guardare</div><p id="cosa4"></p></div>
+  </div>
+ </div>
+</section>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vedi = s => esc(s).replace(/ /g, '<span class="sp">·</span>').replace(/\n/g, '↵');
+const num = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.');     // 1.024, 248.000
+const dec = (x, n) => x.toFixed(n).replace('.', ',');
+const mezzo = (x, n) => dec(Math.round(x * 10 ** n + 1e-6) / 10 ** n, n);        // 10,55 -> 10,6
+const pct = p => { const x = 100 * p; return (x >= 0.095 ? mezzo(x, 1) : x >= 0.0095 ? mezzo(x, 2) : x > 0 ? '< 0,01' : '0') + ' %'; };
+const PAL = ['#dbeafe', '#fde68a', '#bbf7d0', '#fbcfe8', '#ddd6fe', '#fed7aa'];
+const COL = ['#2563eb', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#f97316', '#06b6d4', '#84cc16'];
+
+// ---- tutti i numeri vengono dal modello: privato/esplorazione_prossimo_token.py (lezione 15) ----
+const D = await fetch('./prossimo-token.json').then(r => r.json());
+const V = D.voc, NB = D.inizi[0].top.length;
+const MIGLIAIA = num(Math.round(D.n_voc / 1000) * 1000);       // «248.000 token»
+const MILIONI = num(Math.round(D.parametri / 1e6));
+const nota = s => s === ' ' ? ' <span class="hint">spazio</span>' : s.includes('\n') ? ' <span class="hint">a capo</span>' : '';
+const tk = s => `<code class="tk">${vedi(s)}</code>${nota(s)}`;
+const quale = r => `${r + 1}º`;
+
+// barre: voci = [{s, p, on, sub}], il resto è «tutti gli altri»
+function barre(voci, o = {}) {
+  const somma = voci.filter(x => !x.sub).reduce((a, x) => a + x.p, 0), resto = Math.max(0, 1 - somma);
+  const riga = (x, i) => `<div class="b${x.on ? ' on ' + (o.come || '') : ''}${x.sub ? ' sub' : ''}${x.senza ? ' senza' : ''}"><span class="bt">${x.sub ? '<span class="hint">tra questi: </span>' : ''}${tk(x.s)}</span><span class="bb"><i style="width:${100 * x.p}%;background:${x.sub ? '#64748b' : COL[i % COL.length]}"></i></span><span class="bp">${pct(x.p)}</span></div>`;
+  const normali = voci.filter(x => !x.sub), sotto = voci.filter(x => x.sub);
+  return normali.map(riga).join('') +
+    `<div class="b resto${o.resto ? ' on ' + (o.come || '') : ''}"><span class="bt">tutti gli altri</span><span class="bb"><i style="width:${100 * resto}%"></i></span><span class="bp">${pct(resto)}</span></div>` +
+    sotto.map(riga).join('');
+}
+// la striscia del sorteggio: un pezzo per token, largo quanto la sua probabilità; u = dove è caduto il sorteggio
+const striscia = (voci, u, scarti = []) => voci.map((x, i) => `<i style="width:${100 * x.p}%;background:${COL[i % COL.length]}${x.senza ? ';opacity:.35' : ''}" title="${esc(x.s)} ${pct(x.p)}"></i>`).join('') +
+  scarti.map(v => `<b class="via" style="left:${100 * v}%">▽</b>`).join('') + (u == null ? '' : `<b style="left:${100 * u}%">▼</b>`);
+
+let S = { tab: 0, i1: 0, passo: 1, a: 0, passi: [], nodo: 0, fine: null, i3: 0, t: 9, giro: {}, no: 0, si: 0, sel: {}, visti: {} };
+
+// ================= 1. Il prossimo token =================
+const NP = 5;
+$('inizi1').innerHTML = D.inizi.map((x, i) => `<button class="chip" data-i="${i}">${esc(x.testo)}</button>`).join('');
+$('inizi1').querySelectorAll('button').forEach(b => b.onclick = () => { S.i1 = +b.dataset.i; disegna1(); });
+$('passi1').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="chip" data-p="${n}">${n}</button>`).join('');
+$('passi1').querySelectorAll('button').forEach(b => b.onclick = () => { S.passo = +b.dataset.p; disegna1(); });
+$('avanti').onclick = () => { S.passo = S.passo >= NP ? 1 : S.passo + 1; disegna1(); };
+$('tutti1').onclick = () => { S.passo = NP; disegna1(); };
+function disegna1() {
+  const I = D.inizi[S.i1], n = I.tok.length, ult = V[I.tok[n - 1]];
+  $('inizi1').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === S.i1));
+  $('passi1').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.p <= S.passo));
+  $('avanti').textContent = S.passo >= NP ? '↺ Da capo' : 'Avanti ▶';
+  for (let k = 1; k <= NP; k++) $('p' + k).hidden = k > S.passo;
+  $('frase1').innerHTML = `${esc(I.testo)} <span class="buco">???</span>`;
+  // 2. i token
+  $('d2').innerHTML = `Il tokenizzatore spezza il testo in <b>${n} token</b>. Ogni token ha un numero: è il suo posto nel vocabolario, che ne ha ${MIGLIAIA}. Il puntino <span class="sp">·</span> è lo spazio: fa parte del token.`;
+  $('toks1').innerHTML = I.tok.map((t, i) => `<span class="tok" style="background:${PAL[i % PAL.length]}"><span>${vedi(V[t])}</span><small>${I.ids[i]}</small></span>`).join('');
+  // 3. una riga per token
+  $('d3').innerHTML = `Il modello ha una tabella con una riga per ogni token del vocabolario: ${num(D.numeri)} numeri per riga. Qui i primi ${I.righe[0].length} di ogni riga. Da adesso il testo è solo questo: righe di numeri.`;
+  $('righe1').innerHTML = I.tok.map((t, i) => `<tr><td><span class="tok" style="background:${PAL[i % PAL.length]};font-size:13px;padding:1px 5px"><span>${vedi(V[t])}</span></span></td>` +
+    I.righe[i].map(x => `<td class="n">${dec(x, 3).replace('-', '−')}</td>`).join('') + `<td class="e">… ${num(D.numeri)} numeri</td></tr>`).join('');
+  // 4. l'attenzione: i pesi veri dell'ultimo token
+  $('d4').innerHTML = `Le righe passano per l'attenzione, quella della lezione scorsa: punteggi, pesi, media pesata. Qui si guarda l'ultimo token, <code class="tk">${vedi(ult)}</code>: è da lui che uscirà la previsione. Può guardare sé stesso e i token che vengono <b>prima</b>. Dopo non c'è niente: il testo non è ancora stato scritto.`;
+  $('att1').innerHTML = '<svg id="archi"></svg>' + I.tok.map((t, i) => `<span class="at${i === n - 1 ? ' ult' : ''}"><span>${vedi(V[t])}</span><small>${dec(100 * I.att[i], 0)} %</small></span>`).join('') +
+    `<span class="at dopo"><span>???</span><small>non c'è ancora</small></span>`;
+  let piu = 0; for (let i = 1; i < n - 1; i++) if (I.att[i] > I.att[piu]) piu = i;
+  $('n4').innerHTML = `Sotto ogni token, il peso che gli dà <code class="tk">${vedi(ult)}</code>: sommano a 100 %. Tiene il ${dec(100 * I.att[n - 1], 0)} % per sé` +
+    (n > 1 ? `; tra quelli di prima guarda di più <code class="tk">${vedi(V[I.tok[piu]])}</code> (${dec(100 * I.att[piu], 0)} %)` : '') +
+    `. Sono i pesi veri dell'ultimo passaggio di attenzione del modello. Dicono dove guarda, non perché sceglie una parola.`;
+  archi();
+  // 5. le probabilità
+  const top = I.top.map(([t, p]) => ({ s: V[t], p }));
+  $('d5').innerHTML = `Alla fine il modello dà una probabilità a ognuno dei ${MIGLIAIA} token del vocabolario: insieme fanno 100 %. Qui gli ${NB} più probabili; la barra grigia sono tutti gli altri messi insieme.` + (top.some(x => x.s === ' ') ? ` Il token <code class="tk">${vedi(' ')}</code> è lo spazio da solo: di solito poi viene un numero, come in «arrivato in 10 giorni».` : '');
+  $('barre1').innerHTML = barre(top);
+  const resto = 1 - top.reduce((a, x) => a + x.p, 0);
+  $('cosa1').innerHTML = `Un GPT fa una cosa sola: dato un testo, dà una <b>probabilità</b> a ognuno dei ${MIGLIAIA} token che conosce. Il percorso è sempre lo stesso: il testo diventa token, ogni token la sua riga di numeri, le righe passano per l'attenzione, e in fondo esce una probabilità per ogni token.
+ ` + (S.passo < NP ? `Premi <i>Avanti</i> e seguilo un passo alla volta.` : `Per «${esc(I.testo)}» il più probabile è <code class="tk">${vedi(top[0].s)}</code> con il <b>${pct(top[0].p)}</b>; tutti gli altri token, oltre i primi ${NB}, valgono insieme il ${pct(resto)}.`) + ` Cambia inizio: con «Ho pagato con la carta di» un token prende quasi tutto, con «Il mio» nessuno spicca. Di solito, più testo ha davanti, meno il modello è incerto.`;
+  $('modello1').innerHTML = `${esc(D.nome)}, un modello aperto, nella taglia più piccola: <b>${MILIONI} milioni</b> di numeri (i parametri) e un vocabolario di ${MIGLIAIA} token. È la versione che ha fatto solo il pre-training: continua un testo e basta. Tutti i numeri di questa pagina li ha calcolati lui.`;
+}
+function archi() {       // gli archi dall'ultimo token verso quelli prima: più spesso = più peso
+  const box = $('att1'), svg = $('archi');
+  if (!svg || !box.offsetWidth) return;
+  const I = D.inizi[S.i1], els = [...box.querySelectorAll('.at:not(.dopo)')], H = 84, W = box.offsetWidth;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const cx = e => e.offsetLeft + e.offsetWidth / 2, x1 = cx(els[els.length - 1]), mx = Math.max(...I.att.slice(0, -1), 0.01);
+  svg.innerHTML = els.slice(0, -1).map((e, i) => { const x0 = cx(e), w = I.att[i], alto = Math.min(2 * (H - 10), (x1 - x0) * 0.75);
+    return `<path d="M${x0} ${H - 2} Q${(x0 + x1) / 2} ${H - 2 - alto} ${x1 - 3} ${H - 2}" fill="none" stroke="#2563eb" stroke-linecap="round" stroke-width="${1.2 + 16 * w}" opacity="${0.25 + 0.6 * w / mx}"/>`; }).join('');
+}
+window.addEventListener('resize', () => { if (S.tab === 0) archi(); });
+
+// ================= 2. Scrivere =================
+const A = D.alberi;
+$('inizi2').innerHTML = A.map((x, i) => `<button class="chip" data-i="${i}">${esc(D.inizi[x.inizio].testo)}</button>`).join('');
+$('inizi2').querySelectorAll('button').forEach(b => b.onclick = () => { S.a = +b.dataset.i; azzera(); });
+const azzera = () => { S.passi = []; S.nodo = 0; S.fine = null; disegna2(); };
+const nodo = k => { const [t, p, f] = A[S.a].nodi[k]; return { voci: t.map((v, i) => ({ s: V[v], p: p[i] / 1e5, senza: !f[i] })), figli: f }; };
+const seguiti = k => A[S.a].nodi[k][2].filter(f => f > 0).length;       // quanti token hanno un seguito calcolato
+function scegli(come) {
+  if (S.fine || (come === 'sorte' && seguiti(S.nodo) < 2)) return;
+  const N = nodo(S.nodo);
+  // un sorteggio: un punto a caso tra 0 e 1, e il token nel cui pezzo di striscia cade (r = -1: uno degli altri)
+  const pesca = () => { const u = Math.random(); let c = 0; for (let i = 0; i < N.voci.length; i++) { c += N.voci[i].p; if (u < c) return { u, r: i }; } return { u, r: -1 }; };
+  const q = { nodo: S.nodo, come, r: 0, u: null, scarti: [] };
+  if (come === 'sorte') { let x = pesca();       // se cade su un token senza seguito lo si scarta, lo si dice, e si risorteggia
+    while (x.r < 0 || !N.figli[x.r]) { q.scarti.push(x); x = pesca(); } q.r = x.r; q.u = x.u; }
+  const f = N.figli[q.r] || 0;
+  if (!f) return;
+  S.passi.push(q);
+  if (f === -1) S.fine = 'riga'; else { S.nodo = f; if (!A[S.a].nodi[f][2].some(x => x)) S.fine = 'fondo'; }
+  disegna2();
+}
+$('piu').onclick = () => scegli('max');
+$('sorte').onclick = () => scegli('sorte');
+$('indietro').onclick = () => { const p = S.passi.pop(); if (!p) return; S.nodo = p.nodo; S.fine = null; disegna2(); };
+$('dacapo').onclick = azzera;
+function disegna2() {
+  const I = D.inizi[A[S.a].inizio];
+  $('inizi2').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === S.a));
+  // il testo: l'inizio e poi un pezzo per ogni token scelto, con la probabilità che aveva
+  $('frase2').innerHTML = esc(I.testo) + S.passi.map(q => { const x = nodo(q.nodo).voci[q.r];
+    return `<span class="nt ${q.come}"><span>${x.s.includes('\n') ? ' ↵' : esc(x.s)}</span><small>${pct(x.p)}</small></span>`; }).join('') + (S.fine ? '' : ' <span class="buco">???</span>');
+  const soloPiu = !S.fine && seguiti(S.nodo) < 2;
+  $('piu').disabled = !!S.fine; $('sorte').disabled = !!S.fine || soloPiu; $('indietro').disabled = !S.passi.length;
+  const nmax = S.passi.filter(q => q.come === 'max').length, nsorte = S.passi.length - nmax, nscarti = S.passi.reduce((a, q) => a + q.scarti.length, 0);
+  $('conta2').textContent = S.passi.length ? `${S.passi.length} token scritti: ${nmax} presi come più probabili, ${nsorte} sorteggiati` + (nscarti ? ` · ${nscarti} ${nscarti === 1 ? 'sorteggio scartato' : 'sorteggi scartati'}` : '') : '';
+  // da dove è uscito l'ultimo token
+  const q = S.passi[S.passi.length - 1];
+  if (!q) $('fatto2').innerHTML = `<p class="hint">Ancora nessun token. Premi <b>Il più probabile</b> oppure <b>Sorteggia</b>: il token scelto si attacca in fondo al testo, e il modello ricomincia da capo con il testo nuovo.</p>`;
+  else { const N = nodo(q.nodo), x = N.voci[q.r], voci = N.voci.slice(0, NB).map((y, i) => ({ ...y, senza: false, on: i === q.r }));
+    let h = `<div class="barre">${barre(voci, { come: q.come })}</div>`;
+    if (q.come === 'max') h += `<p class="hint" style="margin:8px 0 0">Preso il più probabile: ${tk(x.s)}, <b>${pct(x.p)}</b>. Niente sorteggio: rifacendo lo stesso passo esce sempre lui.</p>`;
+    else { h += `<div class="str">${striscia(N.voci.slice(0, NB), q.u, q.scarti.map(y => y.u))}</div><p class="hint" style="margin:4px 0 0">Il sorteggio: un punto a caso sulla striscia (▼). È caduto su ${tk(x.s)}, che aveva il <b>${pct(x.p)}</b>${q.r ? ` ed era il ${quale(q.r)}` : ': era anche il più probabile'}.</p>`;
+      if (q.scarti.length) { const n = q.scarti.length, altri = q.scarti.filter(y => y.r < 0).length, nomi = [...new Set(q.scarti.filter(y => y.r >= 0).map(y => y.r))].map(r => `${tk(N.voci[r].s)} (${pct(N.voci[r].p)})`);
+        h += `<p class="hint" style="margin:6px 0 0"><b>Prima il sorteggio era caduto ${n === 1 ? 'una volta' : n + ' volte'} su un token che questa pagina non sa continuare</b> (${n === 1 ? 'il segno grigio' : 'i segni grigi'} ▽): ${[...nomi, altri ? (altri === 1 ? 'una volta' : altri + ' volte') + ' nel grigio, su uno dei token meno probabili' : ''].filter(Boolean).join(', ')}. Il modello vero sarebbe andato avanti da lì; qui si scarta e si sorteggia di nuovo.</p>`; } }
+    $('fatto2').innerHTML = h; }
+  // quando ci si ferma
+  const m = $('msg2'); m.hidden = !S.fine;
+  if (S.fine === 'riga') m.innerHTML = `<b>Il modello è andato a capo.</b> La riga finisce qui. Nessuno gli ha detto di fermarsi: ha scelto il token «a capo» come avrebbe scelto una parola. Torna un passo indietro o ricomincia da capo.`;
+  if (S.fine === 'fondo') m.innerHTML = `<b>Qui finisce quello che abbiamo calcolato in anticipo.</b> Il modello vero andrebbe avanti, un token alla volta, finché qualcuno non lo ferma. Sotto ci sono ancora le probabilità del token che verrebbe dopo. Torna indietro o ricomincia da capo.`;
+  // le probabilità per il prossimo
+  if (S.fine === 'riga') $('prossimo2').innerHTML = `<p class="hint">La riga è finita.</p>`;
+  else { const N = nodo(S.nodo), voci = N.voci.slice(0, NB).map(y => ({ ...y, senza: y.senza && !S.fine }));
+    $('prossimo2').innerHTML = `<div class="barre">${barre(voci)}</div><div class="str" style="margin-top:14px">${striscia(voci)}</div><p class="hint" style="margin:4px 0 0">La striscia del sorteggio: più un token è probabile, più il suo pezzo è largo. In grigio tutti gli altri.` +
+      (S.fine ? '' : soloPiu ? ` <b>Da qui la pagina ha calcolato solo la strada del più probabile:</b> si va avanti con <i>Il più probabile</i>; per sorteggiare ancora torna indietro.` : voci.some(y => y.senza) ? ` I token scritti in chiaro, come tutti quelli nel grigio, questa pagina non li sa continuare: se il sorteggio cade lì, li scarta e risorteggia.` : ` Se il sorteggio cade nel grigio, la pagina non sa continuare: scarta e risorteggia.`) + `</p>`; }
+  const R = D.rami;
+  $('cosa2').innerHTML = `Il modello non scrive una frase: sceglie <b>un token</b>, lo attacca in fondo al testo e <b>ricomincia</b>. Sotto ogni token c'è la probabilità che aveva quando è stato scelto. Prendendo sempre il più probabile esce sempre la stessa frase. Con il <b>sorteggio</b> le probabilità fanno da pesi: un token con il 12 % esce più o meno 12 volte su 100, e la frase cambia ogni volta. Sono frasi in italiano corretto che nessuno ha mai scritto, e non raccontano niente di vero: nessun ordine è mai arrivato, nessuno ha fatto colazione.`;
+  $('come2').innerHTML = `Le probabilità le ha calcolate prima il modello vero, per ${num(A[S.a].nodi.length)} testi che possono nascere da questo inizio. Non per tutti: dopo ogni testo hanno un seguito solo i token più probabili (${R[0]} al primo passo, ${R[1]} al secondo, poi ${R[2]}; dopo ${R.length} token solo il più probabile). Il sorteggio invece avviene adesso, nel tuo browser, tra tutti i ${MIGLIAIA} token. Quando cade su un token senza seguito, la pagina lo scarta, lo dice e sorteggia di nuovo. Per questo qui i token rari non entrano mai nel testo. Con il modello vero ci entrano: è anche così che a volte perde il filo.`;
+}
+
+// ================= 3. La temperatura =================
+const TT = D.temp.T, CON_TESTI = [...new Set(D.temp.testi.map(x => x.inizio))];
+$('inizi3').innerHTML = CON_TESTI.map(i => `<button class="chip" data-i="${i}">${esc(D.inizi[i].testo)}</button>`).join('');
+$('inizi3').querySelectorAll('button').forEach(b => b.onclick = () => { S.i3 = +b.dataset.i; disegna3(); });
+S.i3 = CON_TESTI[0]; S.t = TT.indexOf(1); $('temp').max = TT.length - 1; $('temp').value = S.t;
+$('temp').oninput = () => { S.t = +$('temp').value; disegna3(); };
+const allaT = (i, k) => { const X = D.temp.inizi[i]; return X.tok.map((t, j) => ({ s: V[t], p: Math.exp(X.lp[j] / TT[k] - X.logz[k]) })); };
+function disegna3() {
+  const I = D.inizi[S.i3], X = D.temp.inizi[S.i3], T = TT[S.t], voci = allaT(S.i3, S.t);
+  $('inizi3').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === S.i3));
+  $('tempv').textContent = dec(T, 1); $('frase3').textContent = I.testo;
+  $('barre3').innerHTML = barre(voci); $('str3').innerHTML = striscia(voci);
+  $('s3a').textContent = pct(voci[0].p);
+  $('s3b').textContent = num(X.n90[S.t]) + ' token'; $('s3bd').textContent = X.n90[S.t] === 1 ? 'ne basta uno' : `su ${MIGLIAIA}`;
+  const serie = D.temp.testi.filter(x => x.inizio === S.i3);
+  let vicina = serie[0]; for (const x of serie) if (Math.abs(x.T - T) < Math.abs(vicina.T - T) - 1e-9) vicina = x;
+  $('testi3').innerHTML = serie.map((x, j) => { const g = (S.giro[S.i3 + '/' + j] || 0) % x.testi.length;
+    return `<div class="testo${x === vicina ? ' on' : ''}"><div class="r"><button class="chip" data-temp="${x.T}">temperatura ${dec(x.T, 1)}</button><button class="chip" data-j="${j}">↻ Un altro</button><span class="hint">${g + 1} di ${x.testi.length}</span></div><div class="q">${esc(I.testo)}<b>${esc(x.testi[g])}</b></div></div>`; }).join('');
+  $('testi3').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const c = S.i3 + '/' + b.dataset.j; S.giro[c] = (S.giro[c] || 0) + 1; disegna3(); });
+  $('testi3').querySelectorAll('[data-temp]').forEach(b => b.onclick = () => { S.t = TT.indexOf(+b.dataset.temp); $('temp').value = S.t; disegna3(); });
+  const a = k => allaT(S.i3, TT.indexOf(k)), f = k => a(k)[0], r = k => 1 - a(k).reduce((s, x) => s + x.p, 0);
+  $('cosa3').innerHTML = `La temperatura non cambia il modello: cambia il <b>sorteggio</b>. I token restano nello stesso ordine, cambia il distacco. A temperatura 1 le probabilità sono quelle del modello: <code class="tk">${vedi(f(1).s)}</code> ha il ${pct(f(1).p)}. A <b>0,5</b> sale al ${pct(f(0.5).p)}: vincono quasi sempre i più probabili, e il testo è prudente e ripetitivo (premi <i>Un altro</i> a 0,3: cambia poco o niente). A <b>1,5</b> scende al ${pct(f(1.5).p)} e tutti gli altri token insieme arrivano al ${pct(r(1.5))}: hanno una possibilità anche gli improbabili, e il testo perde il filo, fino a uscire dall'italiano. Vicino a zero è come prendere sempre il più probabile.`;
+}
+
+// ================= 4. Non sa: completa =================
+const GR = { no: D.nonsa.map((x, i) => i).filter(i => !D.nonsa[i].sa), si: D.nonsa.map((x, i) => i).filter(i => D.nonsa[i].sa) };
+function caso(g) {
+  const lista = GR[g], k = lista[S[g]], E = D.nonsa[k], sel = S.sel[k] ?? E.mostra ?? 0, visti = S.visti[k] || 0, P = E.passi[sel];
+  $('caso_' + g).innerHTML = `<div class="k" style="color:var(--${g === 'no' ? 'ko' : 'ok'})">${g === 'no' ? 'Non lo sa' : 'Lo sa'}</div>
+    <div style="margin-top:6px">${lista.map((i, j) => `<button class="chip${j === S[g] ? ' on' : ''}" data-j="${j}">${esc(D.nonsa[i].breve)}</button>`).join('')}</div>
+    <div class="frase">${esc(E.testo)}${E.passi.map((q, i) => `<span class="nt max cl${i === sel ? ' sel' : ''}" data-s="${i}"><span>${esc(V[q.t])}</span><small>${pct(q.p)}</small></span>`).join('')}</div>
+    <div class="hint" style="margin-bottom:8px">In arancione quello che scrive prendendo sempre il token più probabile, con la sua probabilità. Clicca un token per vedere tra quali ha scelto.</div>
+    <div class="k" style="margin-bottom:4px">Le probabilità quando ha scritto <code class="tk" style="text-transform:none;letter-spacing:0">${vedi(V[P.t])}</code></div>
+    <div class="barre">${barre(P.top.map(([t, p], i) => ({ s: V[t], p, on: i === 0 })))}</div>
+    <div class="verita">${E.nota}</div>
+    ${E.altri.length ? `<div class="row" style="margin:10px 0 0"><button class="btn vi" data-ancora="1"${visti >= E.altri.length ? ' disabled' : ''}>Chiediglielo ancora, con il sorteggio</button><span class="hint">${visti ? `${visti} di ${E.altri.length}` : 'risposte vere del modello, salvate prima'}</span></div>
+    <ul class="altri">${E.altri.slice(0, visti).map(t => `<li>…${esc(E.testo.split(' ').slice(-2).join(' '))}<b>${esc(t)}</b>${/[.?!]$/.test(t) ? '' : ' …'}</li>`).reverse().join('')}</ul>` : ''}`;
+  const el = $('caso_' + g);
+  el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { S[g] = +b.dataset.j; caso(g); });
+  el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.sel[k] = +b.dataset.s; caso(g); });
+  const ancora = el.querySelector('[data-ancora]'); if (ancora) ancora.onclick = () => { S.visti[k] = visti + 1; caso(g); };
+}
+function disegna4() {
+  caso('no'); caso('si');
+  $('cosa4').innerHTML = `Il negozio Rossi e Figli di Piacenza <b>non esiste</b>: l'abbiamo inventato per questa pagina. Il modello non può saperne niente, ma non ha un modo per dire «non lo so»: fa quello che fa sempre, continua il testo con i token più plausibili. Dopo «fondato nel» ci sta bene un anno, e un anno scrive. A destra una domanda di cui ha letto la risposta tante volte: la scrive nello stesso modo, con lo stesso tono. Nel testo non c'è niente che distingua una cosa saputa da una inventata. Premi <i>Chiediglielo ancora</i>: dove non sa, la risposta cambia a ogni sorteggio. Sono le <b>allucinazioni</b>. I modelli grandi sbagliano molto meno, ma funzionano così.`;
+}
+
+// ---- controlli ----
+const DIS = [disegna1, disegna2, disegna3, disegna4];
+function tab(t) { S.tab = t; $('modi').querySelectorAll('a').forEach(a => a.classList.toggle('on', +a.dataset.t === t)); DIS.forEach((_, i) => $('t' + i).hidden = i !== t); DIS[t](); }
+$('modi').querySelectorAll('a').forEach(a => a.onclick = () => tab(+a.dataset.t));
+document.addEventListener('keydown', e => { if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' && S.tab < DIS.length - 1) tab(S.tab + 1); if (e.key === 'ArrowLeft' && S.tab > 0) tab(S.tab - 1); if (e.key === 'f' && !$('fs').hidden) $('fs').click(); });
+// schermo intero; se il browser rifiuta (iframe senza permesso) apre la pagina in una scheda nuova
+const de = document.documentElement, fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) { $('fs').hidden = false;
+  $('fs').onclick = () => { if (fsOn()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(() => { if (window.parent !== window) window.open(location.href, '_blank'); }); };
+  const lab = () => { $('fs').textContent = fsOn() ? '✕ Esci dallo schermo intero' : '⛶ Schermo intero'; if (S.tab === 0) archi(); };
+  document.addEventListener('fullscreenchange', lab); document.addEventListener('webkitfullscreenchange', lab); }
+$('carica').hidden = true;
+tab(0);
+window.esplorazione = { D, S, scegli, tab };   // per controllare dalla console
+</script>
+<script>
+// dentro il sito la pagina sta in un iframe: gli dice quanto è alta
+if (window.parent !== window && window.ResizeObserver) new ResizeObserver(() => parent.postMessage({ esplorazione: document.body.scrollHeight }, '*')).observe(document.body);
+</script>
+</body></html>

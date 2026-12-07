@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Come impara un GPT</title>
+<style>
+  :root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--soft:#f8fafc;--p1:#2563eb;--p2:#059669;--p3:#7c3aed;--ok:#16a34a;--ko:#dc2626;--dur:.35s}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;padding:12px 14px;font-size:14px;line-height:1.45}
+  [hidden]{display:none!important}
+  html.dentro{scrollbar-width:none}html.dentro::-webkit-scrollbar{display:none}   /* nell'iframe l'altezza la regola la pagina: niente barra */
+  .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .modi{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px;align-items:flex-end;flex-wrap:wrap}
+  .modi a{padding:8px 14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;color:var(--ink)}
+  .modi a b{color:var(--muted);margin-right:4px}
+  .modi a:hover{border-color:var(--line)}
+  .modi a.on{border-color:var(--p2);color:var(--p2)}
+  .modi a.on b{color:var(--p2)}
+  .fs{margin-left:auto;align-self:center;font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+  .row{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+  label{display:flex;gap:8px;align-items:center}
+  input[type=range]{accent-color:var(--p2)}
+  .chip{font:inherit;font-size:12.5px;font-weight:600;line-height:1.1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 10px;cursor:pointer}
+  .chip.on{border-color:var(--p2);background:var(--p2);color:#fff}
+  .btn{font:inherit;font-weight:700;border:1px solid var(--p2);background:var(--p2);color:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+  .btn.alt{background:#fff;color:var(--p2)}
+  .btn:disabled{opacity:.4;cursor:default}
+  svg{width:100%;height:auto;display:block;overflow:visible}
+  .tick{font-size:11px;fill:var(--muted)}
+  .axt{font-size:12px;fill:var(--ink);font-weight:600}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .side{display:grid;gap:10px;align-content:start}
+  .card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+  .card p{margin:4px 0 0}
+  .card.si{background:#ecfdf5;border-color:#a7f3d0}.card.si .k{color:var(--p2)}
+  .due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .big{display:flex;gap:10px;flex-wrap:wrap}
+  .st{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:110px;background:#fff}
+  .st .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .hint{color:var(--muted);font-size:12.5px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  /* i comandi dell'animazione, uguali per tutte le schede */
+  .comandi{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+  .comandi .dove{flex:1 1 160px;min-width:120px}
+  .comandi .dove input{width:100%}
+  .comandi .vel input{width:90px}
+  #conta{font-variant-numeric:tabular-nums;font-weight:700;min-width:150px}
+  .dida{border:1px solid #a7f3d0;background:#ecfdf5;border-radius:10px;padding:10px 14px;font-size:15.5px;line-height:1.4;min-height:66px;margin:0 0 12px;display:flex;align-items:center}
+  .dida b{color:#065f46}
+  /* la frase in token */
+  .frase{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
+  .tk{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:17px;padding:5px 9px;border-radius:7px;border:1.5px solid #cbd5e1;background:#fff;transition:all var(--dur)}
+  .tk.letto{background:#dbeafe;border-color:#93c5fd}
+  .tk.nasc{border-style:dashed;color:#94a3b8;background:#f8fafc}
+  .tk.giusta{background:#dcfce7;border-color:var(--ok);font-weight:700}
+  #frase2 .tk{font-size:14.5px;padding:4px 7px}
+  /* barre delle probabilità */
+  .bar{display:grid;grid-template-columns:var(--bn,104px) minmax(0,1fr) 62px;gap:8px;align-items:center;margin:0 0 5px;font-variant-numeric:tabular-nums}
+  .bn{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bt{position:relative;height:18px;background:#f1f5f9;border-radius:4px}
+  .bt i{position:absolute;left:0;top:0;bottom:0;background:#64748b;border-radius:4px;min-width:2px;transition:width var(--dur) linear}
+  .bt u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#111827}
+  .bv{font-size:13px;font-weight:700}
+  .bar.giusta .bt i{background:var(--ok)}.bar.giusta .bn,.bar.giusta .bv{color:#15803d;font-weight:800}
+  .bar.altri .bt i{background:#cbd5e1}.bar.altri .bn{font-family:inherit;font-size:12px;color:var(--muted);white-space:normal;line-height:1.15}.bar.altri .bv{color:var(--muted)}
+  .bar.pos .bt i{background:var(--ok)}.bar.neg .bt i{background:var(--ko)}
+  .scala{display:grid;grid-template-columns:var(--bn,104px) minmax(0,1fr) 62px;gap:8px;font-size:11px;color:var(--muted)}
+  .scala span:nth-child(2){display:flex;justify-content:space-between}
+  /* scheda 1 */
+  .pila{display:grid}
+  .pila>*{grid-area:1/1;min-width:0}
+  .via{visibility:hidden}
+  .errbox{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+  .errbox .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  table.es{border-collapse:collapse;width:100%;font-size:13.5px}
+  table.es th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}
+  table.es td{padding:4px 8px;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums}
+  table.es td.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  table.es td.p{white-space:nowrap;width:170px}
+  table.es th{white-space:nowrap}
+  table.es td.p i{display:inline-block;height:10px;background:#64748b;border-radius:3px;vertical-align:middle;margin-right:6px;min-width:2px}
+  table.es tr.qui td{background:#f0fdf4;font-weight:700}
+  table.es tr.qui td.p i{background:var(--ok)}
+  /* che cosa scrive */
+  .scrive{border:1px dashed #cbd5e1;border-radius:10px;background:#fff;padding:8px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+  #scrive2 .scrive{min-height:4.6em;margin-top:5px}
+  /* scheda 3 */
+  .forma{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px 12px;margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .forma b{color:#fbbf24}
+  .buco{display:inline-block;border:1.5px solid #7dd3fc;border-radius:5px;padding:0 6px;color:#7dd3fc;font-weight:700}
+  .stato{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;transition:opacity var(--dur),border-color var(--dur)}
+  .stato.acceso{border-color:var(--p2)}
+  .stato.spento{opacity:.38}
+  .stato h3{margin:0 0 6px;font-size:15px}
+  .stato .k{margin-top:9px;display:block}
+  .stato .scrive{min-height:5.6em;margin-top:4px}
+  .voto{font-size:22px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .risp{min-height:58px;margin-top:4px}
+  /* scheda 4 */
+  .passi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:6px 0 4px}
+  .passo{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;opacity:.35;transition:all var(--dur)}
+  .passo.on{opacity:1;border-color:var(--p2)}
+  .passo.ora{background:#ecfdf5}
+  .passo h3{margin:0 0 4px;font-size:15px}
+  .passo p{margin:0;font-size:13.5px}
+  .passo:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);font-size:20px;color:#9ca3af;font-weight:700}
+  @media (max-width:620px){
+    .due{grid-template-columns:minmax(0,1fr)}
+    .vis svg{max-width:460px}
+    .passi{grid-template-columns:minmax(0,1fr);gap:26px}
+    .passo:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px;transform:translateX(-50%)}
+    .dida{min-height:88px;font-size:15px}
+    #conta{min-width:0}
+  }
+  /* schermo intero 16:9: animazione a sinistra, testi a destra */
+  html:fullscreen{background:#fff}
+  html:fullscreen body{height:100vh;overflow:hidden;display:flex;flex-direction:column;padding:14px 26px;font-size:16px}
+  html:fullscreen .pannello{flex:1;min-height:0}
+  html:fullscreen .grid{height:100%;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,460px);gap:26px}
+  html:fullscreen .vis{min-height:0;overflow-y:auto}
+  html:fullscreen .side{overflow-y:auto;min-height:0}
+  html:fullscreen .dida{font-size:20px;min-height:84px;margin-bottom:14px}
+  html:fullscreen .tk{font-size:22px}
+  html:fullscreen .bn,html:fullscreen .bv{font-size:16px}
+  html:fullscreen .bt{height:24px}
+  html:fullscreen .scrive{font-size:16px}
+  html:fullscreen svg{max-height:34vh}
+  html:fullscreen .bar,html:fullscreen .scala{grid-template-columns:128px minmax(0,1fr) 76px}
+  html:fullscreen .forma{font-size:15px}
+</style></head><body>
+
+<nav class="modi" id="modi">
+  <a data-t="0" class="on"><b>1</b>Un esercizio</a>
+  <a data-t="1"><b>2</b>Il pre-training</a>
+  <a data-t="2"><b>3</b>Il fine-tuning</a>
+  <a data-t="3"><b>4</b>Da GPT a ChatGPT</a>
+  <button class="fs" id="fs" hidden>⛶ Schermo intero</button>
+</nav>
+
+<div class="comandi">
+  <button class="btn alt" id="indietro" title="Un passo indietro (freccia sinistra)">◀&#xFE0E; Indietro</button>
+  <button class="btn" id="avanti" title="Un passo avanti (freccia destra)">Avanti ▶&#xFE0E;</button>
+  <button class="btn alt" id="riproduci" title="Fa scorrere tutti i passi (barra spaziatrice)">▶&#xFE0E; Riproduci</button>
+  <button class="btn alt" id="ricomincia">↺ Ricomincia</button>
+  <label class="dove"><input type="range" id="dove" min="0" max="1" step="1" value="0" aria-label="A che punto dell'animazione"></label>
+  <span id="conta"></span>
+  <label class="vel"><span class="k">Velocità</span><input type="range" id="vel" min="1" max="5" step="1" value="3"></label>
+</div>
+<div class="dida" id="dida"><span id="didatxt">Carico i dati…</span></div>
+
+<!-- ============ 1. Un esercizio ============ -->
+<section class="pannello" id="t0">
+ <div class="grid">
+  <div class="vis">
+    <div class="k" style="margin-bottom:5px">Una recensione del negozio, un token alla volta</div>
+    <div class="frase" id="frase1"></div>
+    <div class="pila">
+      <div id="es-a" class="due">
+        <div id="es-barre" class="via">
+          <div class="k" style="margin-bottom:6px">Le probabilità del modello per il prossimo token</div>
+          <div id="barre1" style="--bn:92px"></div>
+          <div class="scala" style="--bn:92px"><span></span><span><span>0 %</span><span id="scala1"></span></span><span></span></div>
+          <div class="hint" id="altri1" style="margin-top:6px"></div>
+        </div>
+        <div id="es-errore" class="via">
+          <div class="k" style="margin-bottom:6px">L'errore</div>
+          <div class="big">
+            <div class="errbox"><div class="k">Probabilità data a «<span id="giusta1"></span>»</div><div class="v" id="p1"></div></div>
+            <div class="errbox"><div class="k">Errore</div><div class="v" id="e1"></div></div>
+          </div>
+          <svg id="curva1" viewBox="0 0 360 170" style="margin-top:8px;max-width:420px"></svg>
+        </div>
+      </div>
+      <div id="es-b" class="via">
+        <div class="k" style="margin-bottom:6px">Una recensione, tanti esercizi</div>
+        <table class="es" id="tab1"></table>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card si"><div class="k">Cosa guardare</div><p id="guarda1"></p></div>
+    <div class="card"><div class="k">Che modello è</div><p id="modello1"></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 2. Il pre-training ============ -->
+<section class="pannello" id="t1" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="due">
+      <div>
+        <div class="big" style="margin-bottom:6px">
+          <div class="st"><div class="k">Passo</div><div class="v" id="passo2"></div></div>
+          <div class="st"><div class="k">Errore</div><div class="v" id="err2"></div></div>
+        </div>
+        <svg id="curva2" viewBox="0 0 420 250"></svg>
+      </div>
+      <div>
+        <div class="k" style="margin-bottom:6px">Il modello ha letto</div>
+        <div class="row" id="inizi2" style="margin-bottom:8px"></div>
+        <div class="frase" id="frase2" style="margin-bottom:10px;min-height:68px;align-content:flex-start"></div>
+        <div id="barre2" style="--bn:92px"></div>
+        <div class="scala" style="--bn:92px"><span></span><span><span>0 %</span><span>100 %</span></span><span></span></div>
+        <div class="hint" id="nota2" style="margin-top:6px;min-height:3.9em"></div>
+      </div>
+    </div>
+    <div id="scrive2" style="margin-top:8px">
+      <div class="k">Che cosa scrive il modello a questo punto, se parte da zero (due tentativi)</div>
+      <div class="scrive" id="scrive2a"></div>
+      <div class="scrive" id="scrive2b"></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card si"><div class="k">Cosa guardare</div><p id="guarda2"></p></div>
+    <div class="card"><div class="k">Un modello minuscolo</div><p id="modello2"></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 3. Il fine-tuning ============ -->
+<section class="pannello" id="t2" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="due">
+      <div>
+        <div class="k" id="forma3k"></div>
+        <pre class="forma" id="forma3"></pre>
+        <div class="k" style="margin-top:12px">La domanda per classificare</div>
+        <pre class="forma" id="domanda3"></pre>
+      </div>
+      <div>
+        <div class="big" style="margin-bottom:6px">
+          <div class="st"><div class="k">Passo</div><div class="v" id="passo3"></div></div>
+          <div class="st"><div class="k" id="err3k">Errore</div><div class="v" id="err3"></div></div>
+        </div>
+        <svg id="curva3" viewBox="0 0 420 210"></svg>
+      </div>
+    </div>
+    <div class="due" style="margin-top:12px">
+      <div class="stato" id="prima3">
+        <h3>Prima del fine-tuning</h3>
+        <span class="k">Parte da «<span class="avvio3"></span>» e scrive</span>
+        <div class="scrive" id="scrive3a"></div>
+        <span class="k">Dopo «Giudizio:» risponde</span>
+        <div class="risp"><span class="voto" id="voto3"></span> <span class="hint">un voto: «positiva» e «negativa» non le dice mai</span></div>
+        <span class="k">Giudizi indovinati</span>
+        <div id="giusti3a"></div>
+      </div>
+      <div class="stato" id="dopo3">
+        <h3>Dopo il fine-tuning</h3>
+        <span class="k">Parte da «<span class="avvio3"></span>» e scrive</span>
+        <div class="scrive" id="scrive3b"></div>
+        <span class="k">Dopo «Giudizio:» risponde</span>
+        <div class="risp" id="barre3" style="--bn:76px"></div>
+        <span class="k">Giudizi indovinati</span>
+        <div id="giusti3b"></div>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card si"><div class="k">Cosa guardare</div><p id="guarda3"></p></div>
+    <div class="card"><div class="k">Quanto costa</div><p id="modello3"></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 4. Da GPT a ChatGPT ============ -->
+<section class="pannello" id="t3" hidden>
+ <div class="grid">
+  <div class="vis">
+    <div class="passi" id="passi4">
+      <div class="passo"><div class="k">Scheda 2, in grande</div><h3>1. Pre-training</h3><p>Un GPT enorme legge buona parte di Internet e impara a continuare qualunque testo.</p></div>
+      <div class="passo"><div class="k">Scheda 3, in grande</div><h3>2. Fine-tuning</h3><p>Continua l'allenamento su conversazioni scritte nella forma <span class="mono">Domanda: … Risposta: …</span></p></div>
+      <div class="passo"><div class="k">In più</div><h3>3. Correzioni</h3><p>Persone leggono le risposte e dicono quali sono migliori. Il modello si corregge ancora.</p></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card si"><div class="k">Cosa guardare</div><p>ChatGPT nasce nello stesso modo delle schede 2 e 3, in grande. L'esercizio non cambia mai: indovinare il token dopo, misurare l'errore, correggere i numeri. Cambiano i testi su cui si fa. Quando gli scrivete, il modello continua un testo che comincia con la vostra domanda, un token alla volta.</p></div>
+  </div>
+ </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=(v,d=1)=>v.toFixed(d).replace('.',',').replace('-','−');
+const pct=(v,d=1)=>num(100*v,d)+' %';
+const intero=v=>Math.round(100*v)+' %';
+const mila=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
+const milioni=n=>mila(Math.round(n/1e6))+' milioni';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+let D=null,ES,PRE,FT;
+const S={tab:0,f:[0,0,0,0],n:[7,1,1,3],vel:3,inizio:0};
+const BASE=[3200,150,1300,3200], FATT=[2.2,1.5,1,.6,.35];   // millisecondi per passo, e quanto li cambia la velocità
+let timer=null;
+
+// ---- barre: si creano una volta, poi cambiano solo le larghezze (così scorrono) ----
+function barre(el,righe,max){
+  const chiave=righe.map(r=>r.n).join('|');
+  if(el.dataset.k!==chiave){el.dataset.k=chiave;
+    el.innerHTML=righe.map(()=>'<div class="bar"><span class="bn"></span><span class="bt"><i></i><u hidden></u></span><span class="bv"></span></div>').join('');
+    [...el.children].forEach((b,i)=>b.querySelector('.bn').textContent=righe[i].n);}
+  [...el.children].forEach((b,i)=>{const r=righe[i];b.className='bar '+(r.cls||'');
+    b.querySelector('i').style.width=Math.min(100,100*r.v/max)+'%';
+    const u=b.querySelector('u');u.hidden=r.ombra===undefined;if(r.ombra!==undefined)u.style.left=Math.min(100,100*r.ombra/max)+'%';
+    b.querySelector('.bv').textContent=pct(r.v);});
+}
+function gettoni(el,parole,classe){el.innerHTML=parole.map((p,i)=>{const c=classe(i);return `<span class="tk ${c}">${c==='nasc'?'?':esc(p)}</span>`;}).join('');}
+// ---- una curva dell'errore: punti [x, y] già disegnati fino a n ----
+function curva(svg,W,H,punti,n,xmax,ymax,opz={}){
+  const L=38,R=W-12,T=26,B=H-34,X=x=>L+x/xmax*(R-L),Y=y=>B-y/ymax*(B-T);
+  let s='';
+  for(let y=0;y<=ymax;y++)s+=`<line x1="${L}" x2="${R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#f1f5f9"/><text class="tick" x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
+  for(const x of opz.tx)s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${B}" y2="${B+4}" stroke="#9ca3af"/><text class="tick" x="${X(x)}" y="${B+16}" text-anchor="middle">${x}</text>`;
+  s+=`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#9ca3af"/><text class="tick" x="${R}" y="${H-3}" text-anchor="end">${opz.xt}</text><text class="axt" x="${L-28}" y="11">errore</text>`;
+  if(opz.caso)s+=`<line x1="${L}" x2="${R}" y1="${Y(opz.caso)}" y2="${Y(opz.caso)}" stroke="#9ca3af" stroke-dasharray="4 3"/><text class="tick" x="${R}" y="${Y(opz.caso)+14}" text-anchor="end">${opz.casot}</text>`;
+  const v=punti.slice(0,n);
+  if(v.length>1)s+=`<path d="${v.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(opz.pallini)for(const p of v)s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="#059669"/>`;
+  if(v.length){const p=v[v.length-1],dx=X(p[0])>R-70;s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="#111827"/><text class="axt" x="${X(p[0])+(dx?-10:10)}" y="${Y(p[1])-9}" text-anchor="${dx?'end':'start'}">${num(p[1],2)}</text>`;}
+  svg.innerHTML=s;
+}
+
+// ============ 1. un esercizio ============
+function disegna1(f){
+  const E=ES,giusta=E.giusta,letto=E.parole.slice(0,E.letti).join(' ').replace(/ ([.,])/g,'$1');
+  gettoni($('frase1'),E.parole,i=>f===0||f===6?'':i<E.letti?'letto':(i===E.letti&&f>=3?'giusta':'nasc'));
+  // barre
+  const max=Math.ceil(Math.max(...E.prima,...E.dopo)*20)/20;
+  $('scala1').textContent=intero(max);
+  barre($('barre1'),E.token.map((t,i)=>({n:t,v:f>=5?E.dopo[i]:E.prima[i],ombra:f>=5?E.prima[i]:undefined,cls:f>=3&&t===giusta?'giusta':''})),max);
+  const somma=a=>a.reduce((x,y)=>x+y,0),resto=1-somma(f>=5?E.dopo:E.prima);
+  $('altri1').innerHTML=`Gli altri ${PRE.token-E.token.length} token, tutti insieme: <b>${pct(resto)}</b>.`+(f>=5?' La tacca nera è la probabilità di prima.':'');
+  $('es-barre').classList.toggle('via',f<2||f>5);
+  // errore
+  const p=f>=5?E.p_dopo:E.p_prima,e=f>=5?E.errore_dopo:E.errore_prima;
+  $('giusta1').textContent=giusta;$('p1').textContent=pct(p);$('e1').textContent=num(e,2);
+  const W=360,H=170,L=34,R=W-10,T=24,B=H-34,X=x=>L+x*(R-L),Y=y=>B-Math.min(y,5)/5*(B-T);
+  let s='';for(const y of [0,1,2,3,4,5])s+=`<line x1="${L}" x2="${R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#f1f5f9"/><text class="tick" x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
+  for(const x of [0,.25,.5,.75,1])s+=`<text class="tick" x="${X(x)}" y="${B+16}" text-anchor="middle">${intero(x)}</text>`;
+  let d='';for(let i=1;i<=200;i++){const x=i/200;d+=(i>1?'L':'M')+X(x).toFixed(1)+','+Y(-Math.log(x)).toFixed(1);}
+  s+=`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#9ca3af"/><path d="${d}" fill="none" stroke="#9ca3af" stroke-width="2"/>`+
+     `<text class="tick" x="${R}" y="${H-3}" text-anchor="end">probabilità data alla parola giusta</text><text class="axt" x="${L-26}" y="10">errore</text>`+
+     (f>=5?`<circle cx="${X(E.p_prima)}" cy="${Y(E.errore_prima)}" r="5" fill="#fff" stroke="#111827" stroke-width="1.5"/>`:'')+
+     `<circle cx="${X(p)}" cy="${Y(e)}" r="6" fill="#16a34a"/><text class="axt" x="${X(p)+11}" y="${Y(e)+2}">${pct(p)} → errore ${num(e,2)}</text>`;
+  $('curva1').innerHTML=s;
+  $('es-errore').classList.toggle('via',f<4||f>5);
+  // tabella
+  const pm=Math.max(...E.righe.map(r=>r.p));
+  $('tab1').innerHTML='<tr><th>Il modello ha letto</th><th>Nel testo viene</th><th>Probabilità che le dava</th></tr>'+
+    E.righe.map((r,i)=>`<tr class="${i===E.letti-1?'qui':''}"><td class="m">${esc(r.letto)}</td><td class="m">${esc(r.viene)}</td><td class="p"><i style="width:${Math.round(70*r.p/pm)}px"></i>${pct(r.p)}</td></tr>`).join('');
+  $('es-b').classList.toggle('via',f!==6);$('es-a').classList.toggle('via',f===6);
+  if(f===6){$('es-barre').classList.add('via');$('es-errore').classList.add('via');}
+  const alto=E.token[E.prima.indexOf(Math.max(...E.prima))];
+  return [
+    `Una recensione vera del negozio, divisa in token. In questa scheda un token è una parola intera, oppure un punto.`,
+    `Il modello <b>legge</b> l'inizio: «${esc(letto)}». Quello che viene dopo non lo vede.`,
+    `Dà una <b>probabilità</b> a ognuno dei ${PRE.token} token che conosce. Per lui il più probabile è «${alto}», con il ${pct(Math.max(...E.prima))}.`,
+    `Si scopre la parola che nel testo viene davvero dopo: «<b>${giusta}</b>». Il modello le aveva dato il ${pct(E.p_prima)}.`,
+    `Si misura l'<b>errore</b>: meno probabilità aveva dato alla parola giusta, più l'errore è alto. Qui è ${num(E.errore_prima,2)}; con il 100 % sarebbe 0.`,
+    `Si <b>correggono un po'</b> tutti i numeri del modello, in modo che «${giusta}» diventi più probabile. Rifacendo lo stesso esercizio: ${pct(E.p_dopo)} invece di ${pct(E.p_prima)}, e l'errore scende a ${num(E.errore_dopo,2)}.`,
+    `Poi si passa alla parola dopo. Ogni posizione è un esercizio: da ${E.parole.length} token, <b>${E.righe.length} esercizi</b>. Nessuno prepara le risposte: la risposta giusta è il token che viene dopo nel testo.`,
+  ][f];
+}
+
+// ============ 2. il pre-training ============
+function disegna2(f){
+  const F=PRE.foto,x=F[f],I=PRE.inizi[S.inizio],e0=F[0].errore,e1=F[F.length-1].errore,q=(e0-x.errore)/(e0-e1);
+  $('passo2').textContent=x.passo+' di '+PRE.passi;$('err2').textContent=num(x.errore,2);
+  curva($('curva2'),420,250,F.map(z=>[z.passo,z.errore]),f+1,PRE.passi,Math.ceil(PRE.caso+.3),
+        {tx:[0,1,2,3,4,5,6,7].map(k=>k*100).filter(k=>k<=PRE.passi),xt:'passi di allenamento',caso:PRE.caso,casot:'chi tira a caso: '+num(PRE.caso,2)});
+  $('inizi2').innerHTML=PRE.inizi.map((z,i)=>`<button class="chip ${i===S.inizio?'on':''}" data-i="${i}">${esc(z.nel_testo.dopo.replace(/^\. /,'… '))} …</button>`).join('');
+  $('inizi2').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.inizio=+b.dataset.i;disegna();});
+  gettoni($('frase2'),[...I.testo.match(/[\wàèéìòù]+|[.,]/gi),'?'],i=>i<I.testo.match(/[\wàèéìòù]+|[.,]/gi).length?'letto':'nasc');
+  const p=I.p[f],resto=Math.max(0,1-p.reduce((a,b)=>a+b,0));
+  barre($('barre2'),[...I.token.map((t,i)=>({n:t,v:p[i]})),{n:`gli altri ${PRE.token-I.token.length} token`,v:resto,cls:'altri'}],1);
+  const T=I.nel_testo,c=T.conta[0];
+  $('nota2').innerHTML=T.diverse===1
+    ?`Nelle recensioni dopo «${esc(T.dopo.replace(/^\. /,''))}» viene sempre «${I.token[0]}»: ${c} volte su ${T.volte}. Il modello ci arriva quando impara a guardare anche le parole prima dell'ultima.`
+    :`Nelle recensioni «${esc(T.dopo)}» compare ${T.volte} volte, seguita da ${T.diverse} parole diverse: anche alla fine la probabilità resta divisa tra più parole. Le barre oscillano perché ogni passo corregge su recensioni diverse.`;
+  $('scrive2a').textContent='«'+x.scrive[0]+'»';$('scrive2b').textContent='«'+x.scrive[1]+'»';
+  if(f===0)return `<b>Passo 0.</b> I numeri del modello sono a caso: ogni token ha più o meno la stessa probabilità, circa 1 su ${PRE.token}, e il testo non ha senso.`;
+  if(f===F.length-1)return `<b>Passo ${x.passo}</b>, dopo ${Math.round(PRE.secondi)} secondi di calcolo. Il modello scrive frasi da recensione che nessuno gli ha dettato: ha solo indovinato il token dopo, corretto i numeri e ricominciato.`;
+  if(q<.35)return `<b>I primi passi.</b> A ogni passo il modello fa gli esercizi di ${PRE.lotto} recensioni e corregge i suoi numeri. L'errore scende, ma il testo è ancora un mucchio di parole.`;
+  if(q<.75)return `<b>Compaiono i punti</b> e le parole più usate: il modello sta imparando quali token sono frequenti.`;
+  if(q<.93)return `<b>Compaiono pezzi di frase</b>: il modello sta imparando quali parole stanno bene una dopo l'altra.`;
+  return `<b>Le frasi somigliano</b> a quelle delle recensioni. Ormai ogni passo migliora di poco.`;
+}
+
+// ============ 3. il fine-tuning ============
+function disegna3(f){
+  const E=FT.errore,ne=E.length,ultimo=f===ne+1,visti=Math.min(f,ne),p=f===0?0:ultimo?FT.passi:E[f-1][0];
+  $('passo3').textContent=p+' di '+FT.passi;$('err3').textContent=visti?num(E[visti-1][1],2):'…';$('err3k').textContent=visti?'Errore al passo '+E[visti-1][0]:'Errore';
+  curva($('curva3'),420,210,E,visti,FT.passi,Math.ceil(E[0][1]+.2),{tx:[0,...E.map(z=>z[0])],xt:'passi di allenamento',pallini:true});
+  $('prima3').className='stato '+(f===0?'acceso':'');
+  $('dopo3').className='stato '+(ultimo?'acceso':'spento');
+  $('scrive3a').textContent='«'+FT.prima.scrive+'»';$('voto3').textContent='«'+FT.prima.risponde+'»';
+  $('giusti3a').innerHTML=`<b>${intero(FT.prima.test)}</b> delle ${FT.test} recensioni del test · <b>${FT.prima.nuove} su ${FT.nuove}</b> recensioni con parole mai viste`;
+  $('scrive3b').textContent=ultimo?'«'+FT.dopo.scrive+'»':(f?'sta imparando…':'');
+  barre($('barre3'),[{n:'negativa',v:ultimo?FT.dopo.negativa:0,cls:'neg'},{n:'positiva',v:ultimo?FT.dopo.positiva:0,cls:'pos'}],1);
+  $('barre3').style.visibility=ultimo?'visible':'hidden';
+  $('giusti3b').innerHTML=ultimo?`<b>${intero(FT.dopo.test)}</b> delle ${FT.test} recensioni del test · <b>${FT.dopo.nuove} su ${FT.nuove}</b> recensioni con parole mai viste`:'&nbsp;';
+  if(f===0)return `<b>Prima.</b> Il modello ha già fatto il suo pre-training: sa la lingua, ma non conosce il negozio. Se parte da «${FT.avvio}» parla di libri, e dopo «Giudizio:» risponde con un voto.`;
+  if(ultimo)return `<b>Dopo ${FT.passi} passi</b>, ${FT.tempo} su un portatile. Ora partendo da «${FT.avvio}» scrive una recensione del negozio e aggiunge da solo il giudizio. Per la recensione del pacco dice «negativa» al ${pct(FT.dopo.negativa)}.`;
+  return `<b>Passo ${p} di ${FT.passi}.</b> È lo stesso esercizio delle schede 1 e 2, indovinare il token dopo, fatto sulle ${FT.esempi} recensioni scritte tutte nella stessa forma. Errore: ${num(E[f-1][1],2)}.`;
+}
+
+// ============ 4. da GPT a ChatGPT ============
+function disegna4(f){
+  [...$('passi4').children].forEach((b,i)=>b.className='passo'+(i<=f?' on':'')+(i===f?' ora':''));
+  return [
+    `<b>1. Pre-training.</b> Come nella scheda 2, ma in grande: un GPT enorme, buona parte di Internet, settimane di calcolo su migliaia di GPU. Alla fine sa continuare qualunque testo.`,
+    `<b>2. Fine-tuning.</b> Come nella scheda 3: lo stesso modello continua l'allenamento su conversazioni scritte nella forma «Domanda: … Risposta: …». È lo stesso trucco di «Recensione: … Giudizio: …».`,
+    `<b>3. Correzioni.</b> Persone leggono le risposte e dicono quali sono migliori, e il modello si corregge ancora. Quando gli scrivete, continua un testo che comincia con la vostra domanda.`,
+  ][f];
+}
+
+// ---- testi fissi, con i numeri del file ----
+function testi(){
+  const E=ES;
+  $('guarda1').innerHTML=`Il ciclo è sempre lo stesso: leggere, dare le probabilità, scoprire la parola giusta, misurare l'errore, correggere. Una correzione sola cambia poco: «${E.giusta}» passa dal ${pct(E.p_prima)} al ${pct(E.p_dopo)}. Per imparare bisogna ripeterla moltissime volte: è la scheda 2.`;
+  $('modello1').innerHTML=`È il GPT minuscolo della scheda 2, fermato al passo ${E.passo} del suo allenamento. «foto» e «offerta» nelle recensioni vengono spesso dopo «in» («come in foto», «Preso in offerta»): per dire «${E.giusta}» il modello deve imparare a tenere conto anche di «Arrivato». La correzione mostrata è fatta su questo esercizio soltanto.`;
+  $('guarda2').innerHTML=`All'inizio le barre sono tutte uguali e l'errore è quello di chi tira a caso (${num(PRE.caso,2)}). Poi, senza che nessuno gli spieghi l'italiano, il modello impara che dopo «Le scarpe sono» serve un plurale e che dopo «Arrivato in» viene «ritardo». Guarda anche il testo in basso: il sorteggio è sempre lo stesso, cambiano solo le probabilità.`;
+  $('modello2').innerHTML=`Questo è un GPT <b>minuscolo</b>: ${mila(PRE.numeri)} numeri, ${PRE.token} token (uno per parola), allenato in ${Math.round(PRE.secondi)} secondi su un portatile sulle ${PRE.recensioni} recensioni del negozio, che fanno ${mila(PRE.esercizi)} esercizi. Conosce solo le parole delle recensioni. I modelli veri fanno la stessa cosa con buona parte di Internet, per settimane, su migliaia di GPU: il modello della lezione ha ${milioni(FT.numeri)} di numeri.`;
+  $('forma3k').textContent=`${FT.esempi} esempi, tutti in questa forma`;
+  $('forma3').innerHTML=esc(FT.esempio).replace('Recensione:','<b>Recensione:</b>').replace('Giudizio:','<b>Giudizio:</b>');
+  $('domanda3').innerHTML=esc(FT.domanda).replace('Recensione:','<b>Recensione:</b>').replace('Giudizio:','<b>Giudizio:</b>')+' <span class="buco">?</span>';
+  document.querySelectorAll('.avvio3').forEach(e=>e.textContent=FT.avvio);
+  $('guarda3').innerHTML=`Il fine-tuning non parte da numeri a caso: parte da un modello che sa già la lingua, e per questo bastano ${FT.esempi} esempi e ${FT.tempo}. Gli esempi hanno tutti la stessa forma, e il modello impara anche quella: dopo «Giudizio:» ora viene «positiva» o «negativa». Così classificare diventa prevedere il prossimo token.`;
+  $('modello3').innerHTML=`Il modello è ${FT.modello}. Si ripassano le ${FT.esempi} recensioni ${FT.passate} volte, ${FT.lotto} per passo: ${FT.passi} passi. Si correggono solo ${mila(FT.aggiunti)} numeri, aggiunti accanto a quelli del modello: lo ${pct(FT.quota,2)} di ${milioni(FT.totale)}. Di questo allenamento sono stati salvati l'errore ogni ${FT.errore[0][0]} passi e il modello prima e dopo. Sulle recensioni con parole mai viste sbaglia solo «${esc(FT.dopo.sbaglia.join('», «'))}»`;
+}
+
+// ---- comandi ----
+const DIS=[disegna1,disegna2,disegna3,disegna4];
+function disegna(){
+  if(!D)return;
+  const t=S.tab,f=S.f[t],n=S.n[t];
+  document.documentElement.style.setProperty('--dur',(t===1&&timer?Math.min(.3,BASE[1]*FATT[S.vel-1]/1000):.35)+'s');
+  $('didatxt').innerHTML=DIS[t](f);
+  $('dove').max=n-1;$('dove').value=f;
+  $('conta').textContent=t===1?`fotografia ${f+1} di ${n}`:`passo ${f+1} di ${n}`;
+  $('indietro').disabled=f===0;$('avanti').disabled=f===n-1;
+  $('riproduci').innerHTML=timer?'❚❚ Pausa':'▶&#xFE0E; Riproduci';
+}
+function ferma(){if(timer)clearTimeout(timer);timer=null;}
+function vai(f){const t=S.tab;S.f[t]=Math.max(0,Math.min(S.n[t]-1,f));disegna();}
+function riproduci(){
+  if(timer){ferma();disegna();return;}
+  const t=S.tab;if(S.f[t]>=S.n[t]-1)S.f[t]=0;
+  (function passo(){timer=setTimeout(()=>{if(S.f[t]>=S.n[t]-1){ferma();disegna();return;}S.f[t]++;disegna();passo();},BASE[t]*FATT[S.vel-1]);})();
+  disegna();
+}
+function tab(t){ferma();S.tab=t;$('modi').querySelectorAll('a').forEach(a=>a.classList.toggle('on',+a.dataset.t===t));[0,1,2,3].forEach(i=>$('t'+i).hidden=i!==t);disegna();}
+$('modi').querySelectorAll('a').forEach(a=>a.onclick=()=>tab(+a.dataset.t));
+$('avanti').onclick=()=>{ferma();vai(S.f[S.tab]+1);};
+$('indietro').onclick=()=>{ferma();vai(S.f[S.tab]-1);};
+$('ricomincia').onclick=()=>{ferma();vai(0);};
+$('riproduci').onclick=riproduci;
+$('dove').oninput=e=>{ferma();vai(+e.target.value);};
+$('vel').oninput=e=>{S.vel=+e.target.value;if(timer){ferma();riproduci();}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){ferma();vai(S.f[S.tab]+1);}
+  if(e.key==='ArrowLeft'){ferma();vai(S.f[S.tab]-1);}
+  if(e.key===' '){e.preventDefault();riproduci();}
+  if(e.key==='f'&&!$('fs').hidden)$('fs').click();});
+// schermo intero; se il browser rifiuta (iframe senza permesso) apre la pagina in una scheda nuova
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(document.fullscreenEnabled||document.webkitFullscreenEnabled){$('fs').hidden=false;
+  $('fs').onclick=()=>{if(fsOn())return(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{if(window.parent!==window)window.open(location.href,'_blank');});};
+  const lab=()=>$('fs').textContent=fsOn()?'✕ Esci dallo schermo intero':'⛶ Schermo intero';
+  document.addEventListener('fullscreenchange',lab);document.addEventListener('webkitfullscreenchange',lab);}
+
+fetch('./come-impara-gpt.json').then(r=>r.json()).then(d=>{
+  D=d;ES=d.esercizio;PRE=d.pre;FT=d.ft;
+  S.n=[7,PRE.foto.length,FT.errore.length+2,3];
+  testi();tab(0);
+  window.esplorazione={D,S,vai,tab};   // per controllare dalla console
+}).catch(e=>{$('didatxt').textContent='Non riesco a caricare i dati: '+e;});
+// dentro il sito la pagina sta in un iframe: gli dice quanto è alta
+if(window.parent!==window)document.documentElement.classList.add('dentro');
+if(window.parent!==window&&window.ResizeObserver)new ResizeObserver(()=>parent.postMessage({esplorazione:document.body.scrollHeight},'*')).observe(document.body);
+</script>
+</body></html>
