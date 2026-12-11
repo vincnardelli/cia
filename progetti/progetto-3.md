@@ -86,6 +86,32 @@ Gli appelli di gennaio e febbraio sono in aula 1, edificio Giovanni XXIII. Per p
 
 Chi non è soddisfatto del risultato può ripresentarsi a un appello successivo.
 
+## Il preappello: i voti
+
+I voti definitivi del preappello di venerdì 11 dicembre, in trentesimi e in ordine alfabetico per cognome.
+
+| Studente | Voto |
+|---|---|
+| Blandino Andrea Maria | 30 e lode |
+| Di Nucci Giulia | 26 |
+| Ferrillo Chiara | 30 |
+| Giaimo Samuele | 27 |
+| Giaquinto Maurizio | 24 |
+| Maiorano Alessia | 29 |
+| Miele Alberto | 30 |
+| Minna Alessandro Pio | 24 |
+| Monfreda Francesca Maria | 28 |
+| Piccolo Virginia | 28 |
+| Poggioli Priscilla | 25 |
+| Preci Francesca | 30 e lode |
+| Purcaro Lorenzo Giuseppe | 26 |
+| Ramone Biagio | 24 |
+| Rifino Antonella | 26 |
+| Rischia Lorenzo | 26 |
+| Ronghi Elena Anna | 29 |
+| Rusu Dimitri | 25 |
+| Salzarulo Federica | 25 |
+
 ## Il preappello: l'ordine di chiamata
 
 Hanno consegnato il materiale per il preappello di venerdì 11 dicembre in **22**. Vi chiamo in **ordine alfabetico per cognome**:
