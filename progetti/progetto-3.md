@@ -86,6 +86,33 @@ Gli appelli di gennaio e febbraio sono in aula 1, edificio Giovanni XXIII. Per p
 
 Chi non è soddisfatto del risultato può ripresentarsi a un appello successivo.
 
+## Il preappello: l'ordine di chiamata
+
+Hanno consegnato il materiale per il preappello di venerdì 11 dicembre in **22**. Vi chiamo in **ordine alfabetico per cognome**:
+
+1. Blandino Andrea Maria
+2. Cidda Leonardo
+3. Di Nucci Giulia
+4. Ferrillo Chiara
+5. Fucci Giovanna
+6. Giaimo Samuele
+7. Giaquinto Maurizio
+8. Maiorano Alessia
+9. Miele Alberto
+10. Minna Alessandro Pio
+11. Monfreda Francesca Maria
+12. Piccolo Virginia
+13. Poggioli Priscilla
+14. Preci Francesca
+15. Purcaro Lorenzo Giuseppe
+16. Ramone Biagio
+17. Rifino Antonella
+18. Rischia Lorenzo
+19. Ronghi Elena Anna
+20. Rusu Dimitri
+21. Salzarulo Federica
+22. Santilli Alfonso
+
 ## Come viene valutato
 
 Il progetto riceve un **giudizio unico**, che nasce dal materiale e dalla discussione e che insieme ai progetti 1 e 2 forma il voto finale. Contano:
